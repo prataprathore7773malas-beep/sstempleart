@@ -39,3 +39,29 @@ GENERAL_FAQS = [
     ("Does SS Art Temple deliver across India?", "Yes. The workshop arranges dispatch across India. Delivery charges, access requirements and installation support depend on the piece and destination. Confirm these with your quotation."),
     ("What determines the price and making time?", "Size, stone selection, carving detail and inlay affect the quotation and making time. Send the workshop a design reference for a piece-specific estimate."),
 ]
+
+CATEGORIES += [
+ dict(slug="marble-jaali", singular="Marble jaali railing", prefix="marble-jaali", code="JL", name="Marble Jaali (Railing)", short="Jaali", cover="jaali-study.webp", cover_alt="Marble lattice design study", theme="Light through carved stone", intro="Explore decorative marble jaali railings and pierced stone patterns for courtyards and interiors with SS Art Temple in Makrana, Rajasthan.", faqs=[("What is marble jaali?", "A pierced stone screen with decorative openings that allow light and air through."),("What should I consider for a railing?", "Confirm structural support, fixings and local safety requirements with a qualified installer.")]),
+ dict(slug="wall-murals-cnc", singular="Marble wall mural", prefix="wall-mural", code="WM", name="Wall Murals & CNC Designs", short="Wall Murals", cover="floral-inlay.webp", cover_alt="Decorative stone design study", theme="Stories carved in stone", intro="Explore marble relief murals and CNC stone patterns for feature walls with SS Art Temple in Makrana, Rajasthan.", faqs=[("What is a marble relief mural?", "A stone panel with a raised or recessed carved motif."),("What is CNC stone carving?", "Computer-controlled machining that cuts precise patterns into stone. Confirm relief depth, finish and mounting with the workshop.")])
+]
+_order=["marble-mandirs","marble-fountains","marble-handicrafts","marble-tulsi-pots","marble-jaali","wall-murals-cnc"]
+CATEGORIES.sort(key=lambda c:_order.index(c["slug"]))
+_files=[
+ ["m.jpeg","m0.jpeg"]+[f"m{i}.jpeg" for i in range(1,31)]+[f"e{i}.jpeg" for i in range(1,4)],
+ [f"f{i}.jpeg" for i in range(1,11)],
+ [f"h{i}.jpeg" for i in range(1,22)],
+ [f"t{i}.jpeg" for i in range(1,5)],
+ [f"c{i}.png" for i in range(1,6)],
+ ["w1.png","w2.jpeg","w3.png","w4.png","w5.jpeg"]
+]
+_guides=[
+ ("Sacred spaces and carved proportions","Consider idol height, worship access and the available width before choosing arches, columns and decorative jaali."),
+ ("The art of flowing water","Basin proportions, tier height and water flow shape a fountain. Confirm pump access, drainage and a level base."),
+ ("Detail on an intimate scale","Carved motifs, inlay and surface finishes bring natural stone into everyday spaces. Choose dimensions and finish for the intended setting."),
+ ("A sacred place for Tulsi","Consider planting depth, drainage, sunlight and the filled weight when selecting a carved stone planter."),
+ ("Light, pattern and proportion","Floral and geometric openwork creates changing shadows. Confirm stone thickness, structural support and installation requirements."),
+ ("From motif to relief","Relief depth and directional lighting shape the appearance of a mural. Share wall dimensions and confirm panel weight and mounting.")
+]
+for c, files, guide in zip(CATEGORIES,_files,_guides):
+    c["files"]=files
+    c["guide"]=guide
