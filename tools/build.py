@@ -59,13 +59,13 @@ def header(root):
     return f'''<a class="skip" href="#main">Skip to content</a><header class="masthead"><div class="mast-inner">
     <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><i></i><i></i></button>
     <a class="brand" href="{root}index.html" aria-label="SS Art Temple home">{mark(root)}</a>
-    <nav id="primary-nav" aria-label="Main navigation"><a href="{root}index.html#collections">Collections</a><a href="{root}about/index.html">Our workshop</a><a href="{root}contact/index.html">Visit us</a></nav>
+    <nav id="primary-nav" aria-label="Main navigation"><a href="{root}index.html#collections">Craftsmanship</a><a href="{root}about/index.html">Our workshop</a><a href="{root}contact/index.html">Visit us</a></nav>
     <a class="nav-enquire" href="{root}contact/index.html#enquire">Enquire</a></div></header>'''
 
 def footer(root):
     return f'''<footer><div class="wrap footer-grid"><div><a class="brand foot-brand" href="{root}index.html">{mark(root)}</a>
     <p>Marble carving and inlay from<br>Makrana, Rajasthan.</p></div>
-    <div><h2>Collections</h2>{''.join(action(c['name'],root+local(c['slug']+'/'),'foot-link') for c in CATEGORIES)}</div>
+    <div><h2>Craftsmanship</h2>{''.join(action(c['name'],root+local(c['slug']+'/'),'foot-link') for c in CATEGORIES)}</div>
     <div><h2>Workshop</h2>{action('Our story',root+'about/index.html','foot-link')}{action('Visit & enquire',root+'contact/index.html','foot-link')}{action('Order questions',root+'index.html#questions','foot-link')}</div>
     <div><h2>Get in touch</h2>{action(PHONE,'tel:+916375755651','foot-link')}{action('WhatsApp',WA,'foot-link')}<p>Daily, 9 am – 9 pm IST</p></div></div>
     <div class="wrap foot-base"><span>© SS Art Temple</span><span>Makrana, Rajasthan, India</span></div></footer>'''
@@ -118,14 +118,17 @@ def prepare_products():
     details = json.loads((ROOT/'product-details.json').read_text())
     for c in CATEGORIES:
         products = c["products"] = []
-        for i in range(1,21):
+        for i in range(1,len(c["files"])+1):
             ref = f"{c['code']}-{i:02}"
             route = f"{c['slug']}/design-{i:02}/"
             stem = f"{c['prefix']}-{i:02}"
-            path = ROOT/'assets/products'/c['slug']/(stem+'.jpg')
+            filename = c["files"][i-1]
+            candidates = [ROOT/filename, ROOT/'assets/products'/c['slug']/filename, ROOT/'assets/products'/filename]
+            path = next((p for p in candidates if p.is_file()), candidates[0])
+            exterior = c['slug']=='marble-mandirs' and i>32
             info = details.get(ref,{})
-            product = dict(ref=ref, route=route, name=info.get('name') or f"{c['singular']} {i:02}",
-                           alt=info.get('alt') or f"{c['singular']} design {i:02}", desc=info.get('description',''), variants={})
+            product = dict(ref=ref, route=route, name=info.get('name') or (f"Exterior marble mandir {i-32:02}" if exterior else f"{c['singular']} {i:02}"),
+                           alt=info.get('alt') or f"{c['singular']} design {i:02}", desc=info.get('description',''), variants={}, exterior=exterior)
             products.append(product)
             if path.is_file():
                 with Image.open(path) as source:
@@ -164,15 +167,15 @@ def home():
     <img src="{editorial}jaali-study.webp" width="1000" height="1333" alt="Circular floral jaali framed by a carved marble arch, design study" fetchpriority="high"></picture></div>{video}
     <div class="hero-inner wrap"><div class="hero-copy"><p class="overline ornament">Makrana · Since 1962</p>
     <h1>The art of<br><em>Makrana marble.</em></h1><p class="hero-intro">Hand-carved mandirs, fountains and objects for the home, from our family workshop in Rajasthan.</p>
-    {action('Explore the collections','#collections','btn ivory')}</div></div></section>
-    <section class="wrap section" id="collections"><div class="section-title centered"><p class="overline">The catalogue</p><h2>Our <em>collections</em></h2></div>
+    {action('Explore our craftsmanship','#collections','btn ivory')}</div></div></section>
+    <section class="wrap section" id="collections"><div class="section-title centered"><p class="overline">A legacy carved in stone · Since 1962</p><h2>Our <em>Craftsmanship</em></h2></div>
     <div class="collection-grid">{''.join(collection_card(c) for c in CATEGORIES)}</div>{note}</section>
     <section class="atelier"><div class="wrap atelier-grid"><figure class="atelier-pic"><img src="{editorial}inlay-detail.webp" alt="A close-up study of coloured stone being set into a floral marble pattern" width="640" height="960" loading="lazy"></figure>
     <div class="atelier-copy"><p class="overline ornament">The Makrana workshop</p><h2>Three generations<br>of <em>stonework.</em></h2>
     <p>SS Art Temple has worked in marble since 1962. In our workshop, a mandir takes shape in the arch of a doorway, the cut of a jaali and the final polish of the stone.</p>{story}</div></div></section>
     <section class="wrap section qa-split" id="questions"><div><p class="overline">Before you commission</p><h2>Your <em>questions.</em></h2></div>{faq_markup(home_faq)}</section>
     <section class="enquire-band"><div class="wrap"><div><p class="overline">Custom commissions</p><h2>Have a piece <em>in mind?</em></h2></div>{action('Speak to the workshop','contact/index.html#enquire','btn ivory')}</div></section>'''
-    page('',"SS Art Temple | Makrana Marble Mandirs, Fountains & Handicrafts","Explore marble mandirs, handicrafts, fountains and Tulsi pots from SS Art Temple, a family marble workshop in Makrana, Rajasthan, established in 1962.",body,
+    page('',"SS Art Temple | Makrana Marble Mandirs, Fountains & Handicrafts","Explore marble mandirs, fountains, handicrafts, Tulsi pots, jaali and wall murals from SS Art Temple, a family marble workshop in Makrana, Rajasthan, established in 1962.",body,
          extra=[business(),{"@type":"WebSite","@id":BASE+"#website","url":BASE,"name":SITE_NAME,"publisher":{"@id":BASE+"#workshop"}},graph_faq(home_faq)])
 
 def related(c,root):
@@ -182,14 +185,21 @@ def collection(c):
     root='../'
     slug=c['slug']+'/'
     refs = ''.join(action(p['ref']+' · '+p['name'],root+local(p['route']),'ref-link') for p in c['products'])
-    reference_index = f'<details class="reference-index"><summary>Browse all 20 design references</summary><div class="ref-grid">{refs}</div></details>'
+    reference_index = f'<details class="reference-index"><summary>Browse all {len(c["products"])} design references</summary><div class="ref-grid">{refs}</div></details>'
     live=c['live']
-    if live:
-        gallery='<div class="product-grid">'+''.join(f'<a class="product-card" href="{root}{local(p["route"])}"><div>{product_img(p,root)}</div><small>{e(p["ref"])}</small><h3>{e(p["name"])}</h3></a>' for p in live)+'</div>'
-    else:
-        gallery=f'<div class="photo-enquiry"><p>Ask the workshop for photographs of {e(c["name"].lower())} in the size and style you have in mind.</p>{action("Request design photographs",enquiry("Hello SS Art Temple, please share current design photographs from your "+c["name"]+" collection."),"underlink")}</div>'
+    def cards(items):
+        return '<div class="product-grid">'+''.join(f'<a class="product-card" href="{root}{local(p["route"])}"><div>{product_img(p,root)}</div><small>{e(p["ref"])}</small><h3>{e(p["name"])}</h3></a>' for p in items)+'</div>' if items else ''
+    interior=[p for p in live if not p['exterior']]
+    exterior=[p for p in live if p['exterior']]
+    split=max(1,(len(interior)+1)//2)
+    guide=c['guide']
+    gallery=cards(interior[:split])+f'<article class="craft-editorial"><h2>{e(guide[0])}</h2><p>{e(guide[1])}</p></article>'+cards(interior[split:])
+    if c['slug']=='marble-mandirs':
+        gallery+='<section class="exterior-gallery"><h2>Exterior Marble Mandirs</h2><p>Outdoor temple designs require attention to foundation, drainage, weather exposure and assembly. Share site dimensions with the workshop.</p>'+cards(exterior)+'</section>'
+    if not live:
+        gallery+=f'<div class="photo-enquiry">{action("Request design photographs",enquiry("Hello SS Art Temple, please share current design photographs."),"underlink")}</div>'
     caption = '' if live else '<figcaption>Collection study</figcaption>'
-    body=f'''<section class="wrap collection-intro"><div><p class="overline ornament">The collection</p><h1>{e(c['name'])}</h1><p class="lead">{e(c['intro'])}</p>{action('Enquire on WhatsApp',enquiry('Hello SS Art Temple, I would like to enquire about '+c['name']+'.'),'btn')}</div><figure>{pic(c,root,hero=True)}{caption}</figure></section>
+    body=f'''<section class="wrap collection-intro"><div>{action("Back to Home",root+"index.html","underlink")}<p class="overline ornament">The craftsmanship</p><h1>{e(c['name'])}</h1><p class="lead">{e(c['intro'])}</p>{action('Enquire on WhatsApp',enquiry('Hello SS Art Temple, I would like to enquire about '+c['name']+'.'),'btn')}</div><figure>{pic(c,root,hero=True)}{caption}</figure></section>
     <section class="wrap section gallery"><div class="section-title"><h2>Explore the <em>designs.</em></h2></div>{gallery}{reference_index}</section>
     <section class="tint"><div class="wrap section qa-split"><div><p class="overline">Collection guide</p><h2>Questions about<br><em>{e(c['short'].lower())}.</em></h2></div>{faq_markup(c['faqs'])}</div></section>
     <div class="wrap">{related(c,root)}</div>'''
@@ -273,8 +283,8 @@ if __name__ == "__main__":
             design(category,product)
     about()
     contact()
-    missing_body=f'<section class="wrap section error-page"><p class="overline">Page 404</p><h1>Page not found.</h1><p>This address may have changed. Explore the four marble collections or contact the workshop.</p>{action("Back to collections",BASE+"#collections")}</section>'
+    missing_body=f'<section class="wrap section error-page"><p class="overline">Page 404</p><h1>Page not found.</h1><p>This address may have changed. Explore the six marble collections or contact the workshop.</p>{action("Back to collections",BASE+"#collections")}</section>'
     page("", "Page not found | SS Art Temple","Return to the SS Art Temple marble collections.",missing_body,index=False,missing=True)
     discovery()
     write(".nojekyll","")
-    print(f"Built 88 HTML pages; {len(pages)} indexable URLs; {sum(len(c['live']) for c in CATEGORIES)} catalogue photographs.")
+    print(f"Built catalogue; {len(pages)} indexable URLs; {sum(len(c['live']) for c in CATEGORIES)} catalogue photographs.")
