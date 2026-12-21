@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://prataprathore7773malas-beep.github.io/sstempleart/sitemap.xml
