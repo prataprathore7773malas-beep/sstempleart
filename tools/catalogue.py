@@ -65,3 +65,87 @@ _guides=[
 for c, files, guide in zip(CATEGORIES,_files,_guides):
     c["files"]=files
     c["guide"]=guide
+
+# Editorial guides are written for each craft, not for individual unverified models.
+# Each chapter is separated by catalogue photography in the rendered page.
+CRAFT_STORIES = {
+    "marble-mandirs": [
+        ("The devotion behind a marble mandir",
+         "A mandir is more than a decorative object: it is the centre of daily worship. In traditional Indian homes, a white marble temple creates a dedicated place for prayer, lamps and offerings. The quiet colour of the stone allows the form of the shrine, the idols and the carved details to come forward. Whether the setting is a compact apartment or a generous puja room, the design should suit the rituals of the household and the scale of the space.",
+         "At SS Art Temple in Makrana, Rajasthan, temple craftsmanship is part of our family's stoneworking heritage dating to 1962. An enquiry begins with the worship space and the architectural style the family has in mind. A balanced mandir brings the plinth, pillars, arch and canopy together as one composition, so every carved element has a purpose."),
+        ("From a drawing to the finest carving",
+         "Marble temple craftsmanship depends on proportion, depth and finishing. A carved pillar may combine a fluted shaft with a lotus or floral capital; an arch can frame the sanctum with a more elaborate silhouette. Pierced jaali panels create an interplay of light and shadow while detailed relief gives depth to the surface. The choice of white marble, its natural markings and finish should be considered alongside the design.",
+         "A bespoke commission can incorporate preferred motifs, practical storage and the dimensions needed for the idols. Discuss the drawing, marble selection and carving depth with the workshop before fabrication. The details that are easy to overlook in a small photograph, such as the underside of a cornice or a clean transition between two carved surfaces, are what make a temple feel coherent in person."),
+        ("Commissioning a mandir for your home",
+         "Measure the finished width, height and depth of the intended location, including space for doors, offerings and comfortable worship. Share an image of the room, idol dimensions and the floor level with the workshop. If you want steps, a platform, drawers or a back panel, explain those requirements before the design is finalised. The available access route is especially important for heavier pieces.",
+         "Select the designs that inspire you and add them to your enquiry cart. SS Art Temple can discuss dimensions, design changes, stone choice, packing, delivery and any installation needs with you directly. Price and making time depend on the chosen commission rather than a single fixed catalogue price.")
+    ],
+    "marble-fountains": [
+        ("The timeless presence of water and stone",
+         "A marble fountain brings movement, reflection and the sound of water into a garden, courtyard or entrance. In heritage architecture, a central fountain often creates a visual focal point and encourages the surrounding spaces to feel calm and connected. The shape of the basin, the number of tiers and the proportions of the supporting pedestal all affect how the piece looks when viewed from different directions.",
+         "At SS Art Temple, our Makrana stoneworking heritage informs the way we approach decorative water features. A fountain can be considered as a sculptural composition first, with a carefully balanced outline, followed by the practical design of the water system. A compact courtyard feature and a grand garden fountain call for different proportions."),
+        ("Sculptural detail and a balanced silhouette",
+         "Carved bowls, scalloped rims, lotus-inspired forms and ornamental bases are ways of giving a marble fountain a distinct character. Surface texture catches the light, while smooth basins and rounded transitions create a quieter appearance. The finish and stone selection should suit the installation environment, especially where the fountain will be exposed to changing weather and continuous water.",
+         "Before commissioning, discuss the proposed basin size, water outlets, pump compartment and the desired character of the flow. The workshop can review a reference photograph and the intended location. Any electrical or plumbing installation, drainage arrangements and maintenance access should be agreed with the appropriate installers."),
+        ("Choosing the right courtyard or garden fountain",
+         "Start with the space available around the fountain, including walkways, seating and any existing landscaping. Mark the footprint and height you prefer, then check the water and power supply, drainage, access for moving the stone and the supporting base. A fountain near a wall may need a different viewing arrangement from one placed at the centre of a courtyard.",
+         "For care, keep the basin free from leaves and debris and use products suitable for the stone finish. Ask about water treatment and pump maintenance before installation. Add your preferred fountain designs to the enquiry cart and share your site details with SS Art Temple in Makrana for a quotation suited to your project.")
+    ],
+    "marble-handicrafts": [
+        ("The elegance of stone in everyday spaces",
+         "Marble handicrafts bring the language of architectural carving into the scale of everyday objects. A decorative piece may become part of an entrance console, a puja corner, a living room or a curated display. The natural colour and variation of stone lend each design character, while the silhouette, carving and finish determine how it relates to the surrounding interior.",
+         "The SS Art Temple family workshop in Makrana has a legacy of marble carving and inlay since 1962. This heritage is visible in the attention given to motifs, curved surfaces and small ornamental details. For a decorative commission, the starting point can be a traditional motif, an existing reference or a specific place in the home."),
+        ("Carving, inlay and the language of detail",
+         "Relief carving creates depth by changing the level of the stone surface. Incised lines can define a petal or a geometric pattern, while rounded forms create a more sculptural effect. In parchin or stone inlay work, shaped pieces of coloured stone are fitted into prepared recesses to create a decorative motif. These approaches have different visual effects and should be chosen according to the piece.",
+         "When reviewing marble handicrafts, notice the transitions between carved shapes, the definition of fine edges and the relationship between detail and empty space. A successful design does not need to be densely ornamented. The stone itself, the motif and the overall proportion can work together to make a piece distinctive."),
+        ("A personalised decorative commission",
+         "Choose a piece with the intended display space in mind. A console object needs an appropriate footprint, while a decorative article in a ritual setting may have specific requirements. Consider weight, finish, stability, care and whether you would like a particular pattern or colour scheme. Avoid acidic cleaners and abrasive materials on polished marble.",
+         "Save the designs you like in your cart and tell the workshop about the dimensions, placement and occasion. SS Art Temple can discuss the available design options, materials and quotation with you. Actual stone markings and hand-finished details may vary, so confirm the selected design and finish before placing an order.")
+    ],
+    "marble-tulsi-pots": [
+        ("A sacred place for Tulsi",
+         "Tulsi is a sacred basil plant commonly grown in Indian households. A marble Tulsi pot gives the plant a dedicated setting, whether in a courtyard, near a puja area or on a terrace. The planter becomes part of the home's devotional architecture, and its height, shape and decorative detailing can be chosen to complement the surrounding space.",
+         "SS Art Temple brings the tradition of Makrana stone carving to the design of these planters. A pedestal form emphasises the vertical silhouette, while a lower planter can sit quietly within a courtyard arrangement. Carved borders, floral motifs and moulded bases lend character without distracting from the plant itself."),
+        ("Form, carving and practical planting",
+         "The decorative exterior and the functional planting cavity should be considered together. The width and depth of the pot affect the planting arrangement; the base and pedestal affect its appearance and stability. Natural stone surfaces can be finished to emphasise their colour and carved detail, depending on the design selected.",
+         "For a custom Tulsi planter, discuss the planting depth, drainage provision and access for cleaning with the workshop. If the piece is going on a balcony or upper floor, establish the filled weight and the suitability of the supporting surface. A suitable drainage arrangement helps avoid water collecting around the base."),
+        ("Selecting a planter for your home",
+         "Measure the proposed location and consider sunlight, watering access and the space needed around the planter for daily rituals. Share photographs of the area and the designs you prefer. The workshop can discuss the chosen proportions, stone finish and delivery options based on your requirements.",
+         "Clean the stone with a soft cloth and suitable stone-care products, and follow the planting and drainage advice for the chosen pot. Use the enquiry cart to save your favourite references, then provide your location and preferred size to SS Art Temple in Makrana, Rajasthan.")
+    ],
+    "marble-jaali": [
+        ("The art of light through stone",
+         "A marble jaali is an ornamental pierced stone screen. Its openwork pattern allows light to pass through and casts shadows that change with the direction of daylight. In Indian architectural traditions, jaali screens can create a sense of enclosure while preserving a relationship between interior and exterior spaces. Floral, geometric and interlaced patterns offer very different visual effects.",
+         "In a railing or architectural screen, the carved panel sits within a wider composition of posts, borders and supporting elements. SS Art Temple's Makrana stoneworking heritage provides the setting for our discussion of these details. The pattern should suit the architecture around it, whether the project takes inspiration from heritage buildings or from cleaner contemporary forms."),
+        ("Precision, pattern and material",
+         "A well-considered jaali design has a clear rhythm. Repeated motifs need to read evenly across the panel, including where the pattern meets its border. The thickness of the carved stone, the size of openings and the finishing of edges affect both the visual character and how the panel can be fabricated. Natural marble markings can also influence the selection and orientation of individual pieces.",
+         "Different carving and machining approaches may be appropriate for different patterns. Discuss the source drawing, dimensions, stone, finish and proposed assembly before work begins. A decorative openwork reference is not automatically a structurally suitable railing; safety barriers require qualified design, appropriate supports and compliant installation."),
+        ("Commissioning an architectural jaali",
+         "For an architectural project, share the opening dimensions, elevations, photographs and proposed placement. Tell the workshop if the panel will be indoors, outdoors, or part of a staircase or terrace. An installer or structural professional should confirm loads, fixings, required heights and other applicable safety requirements before fabrication.",
+         "Select the visual references you prefer and add them to your enquiry cart. Discuss the proposed pattern, panel proportions, stone selection and project location with SS Art Temple in Makrana. A project-specific quotation can then reflect the actual dimensions, carving and delivery requirements.")
+    ],
+    "wall-murals-cnc": [
+        ("Stories expressed through marble relief",
+         "A marble wall mural is a sculpted stone artwork designed for a wall. Relief carving allows forms to emerge above a surrounding background or recede into it, creating a sense of depth without requiring a freestanding sculpture. Devotional compositions, botanical motifs, traditional architectural ornament and geometric patterns can each create a different atmosphere within an interior.",
+         "The character of a mural depends on the composition as much as on its individual details. Viewed across a room, the main forms should remain clear; viewed closely, carved textures, curves and transitions can reveal finer detail. SS Art Temple's stoneworking heritage in Makrana informs this emphasis on both the overall form and the quality of the finish."),
+        ("CNC design and the sculptural finish",
+         "CNC refers to computer numerical control, a machining method that can reproduce a digital pattern in stone. It can be used for repeated geometric patterns, recessed designs and complex relief forms. Relief, however, describes the shape of the artwork, not the technique used to make it. A particular design may require machining, hand carving, finishing or a combination of methods.",
+         "When planning a marble feature wall, consider how depth, surface texture and lighting interact. Grazing light from the side can accentuate raised details, while softer light can bring the wider composition into focus. Discuss the intended artwork, dimensions, material and finish with the workshop so the production approach can be matched to the design."),
+        ("Planning a custom stone feature wall",
+         "Provide the finished wall dimensions, images of the room, proposed lighting and a reference for the artwork. Consider viewing distance, panel weight, the position of joints and access for installation. Heavy stone panels need a suitable support and fixing system designed for the actual wall; the decorative reference alone cannot determine how the piece should be mounted.",
+         "Explore mural and CNC design references in the gallery, save the ones that suit your vision and send your requirements through the enquiry cart. The workshop can discuss the scale, pattern, finish, delivery and installation needs for the project. Ask for a quotation based on the final drawing and specifications.")
+    ],
+}
+EXTERIOR_STORY = (
+    "Exterior Marble Mandirs",
+    "An exterior marble mandir can give a garden, courtyard or temple precinct its own dedicated worship space. Unlike a small indoor shrine, an outdoor temple must be considered in relation to its foundation, access route, surrounding landscape and exposure to the elements. The proportions of the platform, entrance, carved columns, roofing elements and sanctum should be reviewed alongside the practical requirements of use.",
+    "For an outdoor commission, share site drawings, the intended scale, photographs and the available access with SS Art Temple. Foundation, drainage, weather exposure, structural support, assembly and installation should be reviewed for the individual project. Explore the exterior references below and add your preferred designs to the enquiry cart."
+)
+for category in CATEGORIES:
+    category["stories"] = CRAFT_STORIES[category["slug"]]
+    category["faqs"] += [
+        ("How can I request a quotation for " + category["short"].lower() + "?",
+         "Add the designs you like to your cart, complete the enquiry form and send the selection to the SS Art Temple WhatsApp number. The workshop will discuss your requirements, dimensions, pricing and delivery before confirming an order."),
+        ("Where is the SS Art Temple workshop?",
+         "SS Art Temple is based on Ghati Road, near Ganesh Colony, Makrana 341505, Rajasthan, India. The family workshop dates to 1962. Call or WhatsApp +91 63757 55651 to discuss a stonework commission.")
+    ]

@@ -8,8 +8,8 @@ from pathlib import Path
 from urllib.parse import quote, urlencode, urlsplit
 from xml.etree.ElementTree import Element, SubElement, tostring
 
-from PIL import Image, ImageOps
-from catalogue import CATEGORIES, GENERAL_FAQS
+from PIL import Image, ImageOps, UnidentifiedImageError
+from catalogue import CATEGORIES, GENERAL_FAQS, EXTERIOR_STORY
 
 ROOT = Path(__file__).resolve().parents[1]
 def site_url():
@@ -34,6 +34,7 @@ MAP = "https://www.google.com/maps/search/?" + urlencode({"api": 1, "query": "SS
 SITE_NAME = "SS Art Temple"
 editorial = "assets/editorial/"
 pages = []
+collection_images = {}
 
 def e(value):
     return escape(str(value), quote=True)
@@ -60,7 +61,7 @@ def header(root):
     <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><i></i><i></i></button>
     <a class="brand" href="{root}index.html" aria-label="SS Art Temple home">{mark(root)}</a>
     <nav id="primary-nav" aria-label="Main navigation"><a href="{root}index.html#collections">Craftsmanship</a><a href="{root}about/index.html">Our workshop</a><a href="{root}contact/index.html">Visit us</a></nav>
-    <a class="nav-enquire" href="{root}contact/index.html#enquire">Enquire</a></div></header>'''
+    <div class="mast-actions"><a class="nav-enquire" href="{root}contact/index.html#enquire">Enquire</a><a class="cart-link" href="{root}cart/index.html" aria-label="Shopping cart"><span class="cart-icon" aria-hidden="true"></span><span class="cart-label">Cart</span><span class="cart-count" data-cart-count>0</span></a></div></div></header>'''
 
 def footer(root):
     return f'''<footer><div class="wrap footer-grid"><div><a class="brand foot-brand" href="{root}index.html">{mark(root)}</a>
@@ -109,38 +110,50 @@ def page(route, title, desc, body, *, trail=(), extra=(), page_type="WebPage", i
     <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(image)}">
     <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{e(image)}">
     <link rel="icon" href="{root}assets/emblem.svg" type="image/svg+xml"><link rel="preload" href="{root}assets/fonts/garamond-regular.woff" as="font" type="font/woff" crossorigin>
-    <link rel="stylesheet" href="{root}styles.css"><noscript><style>@media(max-width:760px){{.mast-inner{{height:auto;min-height:4.5rem;padding-block:.7rem;grid-template-columns:1fr auto}}.mast-inner .brand{{grid-column:1}}.menu-toggle{{display:none}}#primary-nav{{display:flex;position:static;grid-column:1/-1;grid-row:2;justify-content:center;gap:1rem;padding:0;border:0;box-shadow:none}}#primary-nav a{{border:0}}.nav-enquire{{grid-column:2;grid-row:1}}}}</style></noscript><script src="{root}app.js" defer></script><script type="application/ld+json">{ld}</script></head><body>
-    {header(root)}<main id="main">{crumbs(root,trail) if trail and not missing else ''}{body}</main>{footer(root)}</body></html>''')
+    <link rel="stylesheet" href="{root}styles.css"><noscript><style>@media(max-width:760px){{.mast-inner{{height:auto;min-height:4.5rem;padding-block:.7rem;grid-template-columns:1fr auto}}.mast-inner .brand{{grid-column:1}}.menu-toggle{{display:none}}#primary-nav{{display:flex;position:static;grid-column:1/-1;grid-row:2;justify-content:center;gap:1rem;padding:0;border:0;box-shadow:none}}#primary-nav a{{border:0}}.nav-enquire{{grid-column:2;grid-row:1}}}}</style></noscript><script src="{root}app.js" defer></script><script src="{root}cart.js" defer></script><script type="application/ld+json">{ld}</script></head><body>
+    {header(root)}<div class="cart-toast" role="status" aria-live="polite" hidden></div><main id="main">{crumbs(root,trail) if trail and not missing else ''}{body}</main>{footer(root)}</body></html>''')
     if index:
         pages.append(url)
 
 def prepare_products():
     details = json.loads((ROOT/'product-details.json').read_text())
+    # Case-insensitive filename lookup for user uploads on the Linux build host.
+    def image_paths(folder):
+        return {p.name.casefold(): p for p in sorted(folder.iterdir()) if p.is_file()} if folder.is_dir() else {}
+    root_files = image_paths(ROOT)
+    all_products = image_paths(ROOT/'assets/products')
     for c in CATEGORIES:
         products = c["products"] = []
-        for i in range(1,len(c["files"])+1):
+        category_files = image_paths(ROOT/'assets/products'/c['slug'])
+        for i, filename in enumerate(c["files"], 1):
             ref = f"{c['code']}-{i:02}"
             route = f"{c['slug']}/design-{i:02}/"
             stem = f"{c['prefix']}-{i:02}"
-            filename = c["files"][i-1]
-            candidates = [ROOT/filename, ROOT/'assets/products'/c['slug']/filename, ROOT/'assets/products'/filename]
-            path = next((p for p in candidates if p.is_file()), candidates[0])
-            exterior = c['slug']=='marble-mandirs' and i>32
+            key = filename.casefold()
+            path = root_files.get(key) or category_files.get(key) or all_products.get(key)
+            exterior = c['slug'] == 'marble-mandirs' and filename.lower().startswith('e')
+            label = "Exterior marble mandir" if exterior else c['singular']
             info = details.get(ref,{})
-            product = dict(ref=ref, route=route, name=info.get('name') or (f"Exterior marble mandir {i-32:02}" if exterior else f"{c['singular']} {i:02}"),
-                           alt=info.get('alt') or f"{c['singular']} design {i:02}", desc=info.get('description',''), variants={}, exterior=exterior)
+            product = dict(ref=ref, route=route, name=info.get('name') or label.title(),
+                           alt=info.get('alt') or label.capitalize() + " — SS Art Temple, Makrana",
+                           desc=info.get('description',''), tagline=info.get('tagline',''), variants={}, exterior=exterior,
+                           labelled=bool(info.get('name') and info.get('description')))
             products.append(product)
-            if path.is_file():
-                with Image.open(path) as source:
-                    im = ImageOps.exif_transpose(source).convert("RGB")
-                    for size in (480,960):
-                        thumb = im.copy()
-                        thumb.thumbnail((size,round(size*1.4)))
-                        filename = f"assets/optimised/{c['slug']}/{stem}-{size}.webp"
-                        dest = output/filename
-                        dest.parent.mkdir(parents=True, exist_ok=True)
-                        thumb.save(dest,quality=81,method=4)
-                        product['variants'][size] = (filename,*thumb.size)
+            if path:
+                try:
+                    with Image.open(path) as source:
+                        im = ImageOps.exif_transpose(source).convert("RGB")
+                        for size in (480,960):
+                            thumb = im.copy()
+                            thumb.thumbnail((size,round(size*1.4)))
+                            asset = f"assets/optimised/{c['slug']}/{stem}-{size}.webp"
+                            dest = output/asset
+                            dest.parent.mkdir(parents=True, exist_ok=True)
+                            thumb.save(dest,quality=81,method=4)
+                            product['variants'][size] = (asset,*thumb.size)
+                except (OSError, ValueError, UnidentifiedImageError) as exc:
+                    print(f"Skipping unreadable catalogue image {path.name}: {exc}")
+                    product['variants'].clear()
         c["live"] = [p for p in products if p["variants"]]
 
 def pic(c, root, *, hero=False):
@@ -178,50 +191,116 @@ def home():
     page('',"SS Art Temple | Makrana Marble Mandirs, Fountains & Handicrafts","Explore marble mandirs, fountains, handicrafts, Tulsi pots, jaali and wall murals from SS Art Temple, a family marble workshop in Makrana, Rajasthan, established in 1962.",body,
          extra=[business(),{"@type":"WebSite","@id":BASE+"#website","url":BASE,"name":SITE_NAME,"publisher":{"@id":BASE+"#workshop"}},graph_faq(home_faq)])
 
+def cart_button(product):
+    return f'<button type="button" class="btn add-cart" data-add-cart="{e(product["ref"])}" aria-pressed="false" hidden>Add to cart</button>'
+
 def related(c,root):
     return '<nav class="related" aria-label="Other collections"><h2>Other collections</h2>'+''.join(action(o['name'],root+local(o['slug']+'/'),'underlink') for o in CATEGORIES if o!=c)+'</nav>'
 
 def collection(c):
     root='../'
     slug=c['slug']+'/'
-    refs = ''.join(action(p['ref']+' · '+p['name'],root+local(p['route']),'ref-link') for p in c['products'])
-    reference_index = f'<details class="reference-index"><summary>Browse all {len(c["products"])} design references</summary><div class="ref-grid">{refs}</div></details>'
     live=c['live']
     def cards(items):
-        return '<div class="product-grid">'+''.join(f'<a class="product-card" href="{root}{local(p["route"])}"><div>{product_img(p,root)}</div><small>{e(p["ref"])}</small><h3>{e(p["name"])}</h3></a>' for p in items)+'</div>' if items else ''
+        if not items:
+            return ''
+        result=[]
+        for p in items:
+            # Photos and a clear action only. Verified optional short taglines can be added later.
+            tagline=f'<p class="photo-tagline">{e(p["tagline"])}</p>' if p["tagline"] else ''
+            result.append(f"""<article class="product-card"><a class="product-photo" href="{root}{local(p['route'])}" aria-label="View this {e(p['name'].lower())}">{product_img(p,root)}</a>{tagline}<div class="product-actions">{cart_button(p)}<noscript>{action('Enquire','../contact/index.html#enquire','underlink')}</noscript></div></article>""")
+        return '<div class="product-grid">'+''.join(result)+'</div>'
+
+    def editorial_block(chapter):
+        title, *paras=chapter
+        return '<article class="craft-editorial"><h2>'+e(title)+'</h2><div>'+''.join('<p>'+e(para)+'</p>' for para in paras)+'</div></article>'
+
     interior=[p for p in live if not p['exterior']]
     exterior=[p for p in live if p['exterior']]
-    split=max(1,(len(interior)+1)//2)
-    guide=c['guide']
-    gallery=cards(interior[:split])+f'<article class="craft-editorial"><h2>{e(guide[0])}</h2><p>{e(guide[1])}</p></article>'+cards(interior[split:])
+    # Distribute design photos between substantive editorial chapters, preserving file order.
+    stories=c['stories']
+    n=len(interior)
+    one=(n+2)//3
+    two=(2*n+2)//3
+    gallery=(editorial_block(stories[0])+cards(interior[:one])+
+             editorial_block(stories[1])+cards(interior[one:two])+
+             editorial_block(stories[2])+cards(interior[two:]))
     if c['slug']=='marble-mandirs':
-        gallery+='<section class="exterior-gallery"><h2>Exterior Marble Mandirs</h2><p>Outdoor temple designs require attention to foundation, drainage, weather exposure and assembly. Share site dimensions with the workshop.</p>'+cards(exterior)+'</section>'
+        gallery+='<section class="exterior-gallery">'+editorial_block(EXTERIOR_STORY)+cards(exterior)+'</section>'
     if not live:
-        gallery+=f'<div class="photo-enquiry">{action("Request design photographs",enquiry("Hello SS Art Temple, please share current design photographs."),"underlink")}</div>'
+        gallery+=f'<div class="photo-enquiry"><p>Ask the workshop for current design photographs.</p>{action("Request design photographs",enquiry("Hello SS Art Temple, please share current design photographs from your "+c["name"]+" collection."),"underlink")}</div>'
     caption = '' if live else '<figcaption>Collection study</figcaption>'
-    body=f'''<section class="wrap collection-intro"><div>{action("Back to Home",root+"index.html","underlink")}<p class="overline ornament">The craftsmanship</p><h1>{e(c['name'])}</h1><p class="lead">{e(c['intro'])}</p>{action('Enquire on WhatsApp',enquiry('Hello SS Art Temple, I would like to enquire about '+c['name']+'.'),'btn')}</div><figure>{pic(c,root,hero=True)}{caption}</figure></section>
-    <section class="wrap section gallery"><div class="section-title"><h2>Explore the <em>designs.</em></h2></div>{gallery}{reference_index}</section>
-    <section class="tint"><div class="wrap section qa-split"><div><p class="overline">Collection guide</p><h2>Questions about<br><em>{e(c['short'].lower())}.</em></h2></div>{faq_markup(c['faqs'])}</div></section>
-    <div class="wrap">{related(c,root)}</div>'''
-    graph=[graph_faq(c['faqs'])]
+    body=f"""<section class="wrap collection-intro"><div>{action("Back to Home",root+"index.html","back-home")}<h1>{e(c['name'])}</h1><p class="lead">{e(c['intro'])}</p>{action('Enquire on WhatsApp',enquiry('Hello SS Art Temple, I would like to enquire about '+c['name']+'.'),'btn')}</div><figure>{pic(c,root,hero=True)}{caption}</figure></section>
+    <section class="wrap section gallery"><div class="section-title centered"><h2>Discover the <em>craft.</em></h2></div>{gallery}</section>
+    <section class="tint"><div class="wrap section qa-split"><div><h2>Questions about<br><em>{e(c['short'].lower())}.</em></h2></div>{faq_markup(c['faqs'])}</div></section>
+    <section class="enquire-band"><div class="wrap"><div><h2>Your vision, <em>carved in stone.</em></h2><p>View your selected designs and send your requirements to our Makrana workshop.</p></div>{action('View enquiry cart',root+'cart/index.html','btn ivory')}</div></section>
+    <div class="wrap">{related(c,root)}{action('Back to Home',root+'index.html','back-home')}</div>"""
+    graph=[business(),graph_faq(c['faqs'])]
     if live:
-        graph.append({"@type":"ItemList","numberOfItems":len(live),"itemListElement":[{"@type":"ListItem","position":i,"url":BASE+p['route'],"name":p['name']} for i,p in enumerate(live,1)]})
+        graph.append({"@type":"ItemList","numberOfItems":len(live),"itemListElement":[{"@type":"ListItem","position":i,"url":BASE+p['route'],"name":p['name'],"image":BASE+p['variants'][960][0]} for i,p in enumerate(live,1)]})
+        collection_images[BASE+slug] = [BASE+p['variants'][960][0] for p in live]
     page(slug,c['name']+" in Makrana, Rajasthan | SS Art Temple",c['intro'],body,trail=[(c['name'],slug)],extra=graph,page_type="CollectionPage",share_image=live[0]['variants'][960][0] if live else None)
 
 def design(c,p):
     root="../../"
     live=bool(p['variants'])
-    desc=p['desc'] or f"Ask SS Art Temple in Makrana about {p['name'].lower()} (reference {p['ref']}), available sizes, carving details and delivery to your city."
+    desc=p['desc'] or f"Explore this {p['name'].lower()} design and request a personalised quotation from SS Art Temple in Makrana. The workshop will discuss your dimensions, preferred finish and delivery requirements."
     photo=(product_img(p,root,False) if live else '<div class="photo-pending"><img src="../../assets/emblem.svg" width="76" height="84" alt=""><span>Photograph on request</span></div>')
     graph=[]
-    if live:
+    if live and p['labelled']:
         graph=[{"@type":"Product","@id":BASE+p['route']+"#product","url":BASE+p['route'],"name":p['name'],"sku":p['ref'],
                 "image":BASE+p['variants'][960][0],"brand":{"@type":"Brand","name":SITE_NAME},"manufacturer":{"@id":BASE+"#workshop"},
                 "description":desc,"category":c['name']}]
-    message=f"Hello SS Art Temple, please share photographs, sizes and a quotation for {p['name']} (reference {p['ref']}). {BASE+p['route']}"
-    body=f'''<section class="wrap design-view"><div class="design-photo">{photo}</div><div><p class="overline">{e(c['name'])} · {p['ref']}</p>
-    <h1>{e(p['name'])}</h1><p class="lead">{e(desc)}</p>{action('Enquire about this design',enquiry(message),'btn')}<p>{action('Back to '+c['name'],'../index.html','underlink')}</p></div></section>'''
-    page(p['route'],p['name']+" · "+p['ref']+" | SS Art Temple",desc,body,trail=[(c['name'],c['slug']+'/'),(p['ref'],p['route'])],index=live,extra=graph,share_image=p['variants'][960][0] if live else None)
+    message=f"Hello SS Art Temple, I would like to enquire about this {p['name'].lower()}: {BASE+p['route']}"
+    if live:
+        message += "\nPhoto: "+BASE+p['variants'][960][0]
+    actions=(cart_button(p)+action('View cart',root+'cart/index.html','underlink')) if live else action('Request photographs',enquiry(message),'btn')
+    body=f"""<section class="wrap design-view"><div class="design-photo">{photo}</div><div>
+    <h1>{e(p['name'])}</h1><p class="lead">{e(desc)}</p><div class="design-actions">{actions}</div>
+    <p>{action('Back to '+c['name'],'../index.html','underlink')}</p><p>{action('Back to Home',root+'index.html','back-home')}</p></div></section>"""
+    # Generic photo-only detail pages remain navigable; the content-rich collection is the indexable landing page.
+    page(p['route'],p['name']+" | SS Art Temple",desc,body,trail=[(c['name'],c['slug']+'/'),("Design",p['route'])],index=live and p['labelled'],extra=graph,share_image=p['variants'][960][0] if live else None)
+
+def cart_page():
+    inventory = [
+        {"id":p["ref"],"name":p["name"],"category":c["name"],"url":BASE+p["route"],
+         "photo":BASE+p["variants"][960][0],"thumb":"../"+p["variants"][480][0],
+         "src":"../"+p["variants"][960][0],"detail":"../"+local(p["route"])}
+        for c in CATEGORIES for p in c["live"]
+    ]
+    data=json.dumps(inventory,ensure_ascii=False,separators=(',',':')).replace("<","\\u003c")
+    body=f"""<section class="wrap section cart-page">
+    {action('Continue shopping','../index.html#collections','back-home')}
+    <h1>Your <em>cart.</em></h1>
+    <p class="lead">Select your preferred designs and request a personalised quotation. No online payment is required.</p>
+    <noscript><p>Enable JavaScript to use the cart, or {action('contact the workshop',WA,'underlink')}.</p></noscript>
+    <div id="cart-empty" class="cart-empty" hidden><h2>Your cart is empty.</h2><p>Explore our craftsmanship and add a design you love.</p>{action('Explore craftsmanship','../index.html#collections','btn')}</div>
+    <div id="cart-layout" class="cart-layout" hidden>
+      <div class="cart-selection"><h2>Selected designs</h2><p id="cart-summary" role="status"></p><div id="cart-items"></div>
+      {action('Continue shopping','../index.html#collections','underlink')}</div>
+      <section class="enquiry-panel checkout-panel" aria-labelledby="checkout-heading"><h2 id="checkout-heading">Your details</h2><p>Tell us where the piece will be delivered and how to contact you.</p>
+        <form id="checkout-form" autocomplete="on">
+        <label for="checkout-name">Full name *</label><input id="checkout-name" name="name" autocomplete="name" maxlength="100" required>
+        <label for="checkout-phone">Mobile / WhatsApp number *</label><input id="checkout-phone" name="phone" type="tel" autocomplete="tel" maxlength="24" required>
+        <label for="checkout-email">Email (optional)</label><input id="checkout-email" name="email" type="email" autocomplete="email" maxlength="120">
+        <label for="checkout-address">Delivery address *</label><textarea id="checkout-address" name="address" autocomplete="street-address" rows="3" maxlength="250" required></textarea>
+        <div class="checkout-fields"><div><label for="checkout-city">City *</label><input id="checkout-city" name="city" autocomplete="address-level2" required maxlength="70"></div>
+        <div><label for="checkout-state">State / region *</label><input id="checkout-state" name="state" autocomplete="address-level1" required maxlength="70"></div>
+        <div><label for="checkout-pin">PIN / postal code *</label><input id="checkout-pin" name="pin" autocomplete="postal-code" required maxlength="16"></div>
+        <div><label for="checkout-country">Country *</label><input id="checkout-country" name="country" autocomplete="country-name" value="India" required maxlength="60"></div></div>
+        <label for="checkout-notes">Size, finish or other requirements (optional)</label><textarea id="checkout-notes" name="notes" rows="4" maxlength="500"></textarea>
+        <p class="form-note">Your details are used only to prepare your enquiry on this device. They are shared with the workshop when you send the WhatsApp message. Price, availability and delivery are confirmed by the workshop.</p>
+        <button class="btn checkout-submit" type="submit">Review WhatsApp enquiry</button>
+        </form>
+        <div id="checkout-review" hidden aria-live="polite"><h3>Ready to send</h3><p id="checkout-review-note">Open WhatsApp to send your selected designs and delivery details to SS Art Temple.</p>
+        <div id="whatsapp-links"></div><button type="button" class="underlink plain-button" id="copy-enquiry">Copy enquiry text</button>
+        <button type="button" class="underlink plain-button" id="edit-checkout">Edit details</button>
+        <div class="photo-share"><h3>Photo attachment</h3><p>Download a photo sheet containing your selected products, then attach it in the same WhatsApp chat. On supported phones, you can also share the sheet directly.</p><p id="sheet-status" role="status"></p><div id="sheet-downloads"></div><button id="share-sheet" class="btn" type="button" hidden>Share photo sheet</button></div>
+        </div>
+      </section>
+    </div>
+    </section><script type="application/json" id="cart-inventory">{data}</script>"""
+    page("cart/","Your design enquiry cart | SS Art Temple","Save your favourite marble designs and send an enquiry to SS Art Temple via WhatsApp.",body,trail=[("Cart","cart/")],index=False)
 
 def about():
     body=f'''<section class="wrap collection-intro story-intro"><div><p class="overline ornament">Our workshop · Est. 1962</p><h1>At home in <em>Makrana.</em></h1>
@@ -250,14 +329,17 @@ def contact():
     page("contact/","Contact SS Art Temple | Makrana Workshop Address & WhatsApp","Visit SS Art Temple on Ghati Road, near Ganesh Colony, Makrana. Open daily 9 am to 9 pm. Call or WhatsApp +91 63757 55651 for marble design enquiries.",body,trail=[("Visit & enquire","contact/")],page_type="ContactPage",extra=[business()])
 
 def discovery():
-    sitemap=Element("urlset",xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    sitemap=Element("urlset",xmlns="http://www.sitemaps.org/schemas/sitemap/0.9", **{"xmlns:image":"http://www.google.com/schemas/sitemap-image/1.1"})
     for url in pages:
-        SubElement(SubElement(sitemap,"url"),"loc").text=url
+        entry=SubElement(sitemap,"url")
+        SubElement(entry,"loc").text=url
+        for photo in collection_images.get(url,[]):
+            SubElement(SubElement(entry,"image:image"),"image:loc").text=photo
     write("sitemap.xml",tostring(sitemap,encoding="utf-8",xml_declaration=True).decode())
     write("robots.txt","User-agent: *\nAllow: /\n\nSitemap: "+BASE+"sitemap.xml\n")
     notes=['# SS Art Temple','', '> Family marble workshop in Makrana, Rajasthan, India, established in 1962. The workshop makes custom carved marble work and stone inlay.', '',
-           '## Official pages','',f'- [Home]({BASE}): Collections and common commissioning questions.',f'- [Our workshop]({BASE}about/): History, materials and craft.',
-           f'- [Contact]({BASE}contact/): Visit the workshop or enquire about a design.','','## Collections','']
+           '## Official pages','',f'- [Home]({BASE}): Six craftsmanship collections and common commissioning questions.',f'- [Our workshop]({BASE}about/): History, materials and craft.',
+           f'- [Contact]({BASE}contact/): Visit the workshop or enquire about a design.','','## Craftsmanship','']
     notes += [f'- [{c["name"]}]({BASE}{c["slug"]}/): {c["theme"]}.' for c in CATEGORIES]
     notes += ['','## Contact','',ADDRESS+'.',f'Phone and WhatsApp: {PHONE}. Open daily 9 am to 9 pm IST.',
               'Availability, grade, dimensions, price, dispatch and installation are confirmed with the workshop for each commission.','']
@@ -272,7 +354,7 @@ if __name__ == "__main__":
         for folder in ("editorial", "fonts"):
             shutil.copytree(ROOT/"assets"/folder, output/"assets"/folder, dirs_exist_ok=True)
         shutil.copy2(ROOT/"assets/emblem.svg", output/"assets/emblem.svg")
-        for filename in ("styles.css","app.js","hero1.mp4"):
+        for filename in ("styles.css","app.js","cart.js","hero1.mp4"):
             if (ROOT/filename).is_file():
                 shutil.copy2(ROOT/filename,output/filename)
     prepare_products()
@@ -283,6 +365,7 @@ if __name__ == "__main__":
             design(category,product)
     about()
     contact()
+    cart_page()
     missing_body=f'<section class="wrap section error-page"><p class="overline">Page 404</p><h1>Page not found.</h1><p>This address may have changed. Explore the six marble collections or contact the workshop.</p>{action("Back to collections",BASE+"#collections")}</section>'
     page("", "Page not found | SS Art Temple","Return to the SS Art Temple marble collections.",missing_body,index=False,missing=True)
     discovery()
