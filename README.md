@@ -47,7 +47,15 @@ To add verified names, alt text or descriptions, edit the optional `product-deta
 
 ## Hero and imagery
 
-The included seven-second, silent `hero1.mp4` is a motion study of the carving reference in the supplied ZIP. Replace it in the repository root with the brand's own H.264 MP4 when available. The original README describes its photographs as placeholders. The editorial crops on this site are presented as design studies, separate from model-specific catalogue photographs. The Tulsi illustration is a botanical category marker. For a client launch, replace these studies and film with approved photography. The hero uses a still on reduced-motion or data-saving settings. The play control lets a visitor opt in.
+The ten-second silent `hero1.mp4` is a locally hosted, compressed H.264 edit of licensed Pexels process footage:
+
+- [Stone Carving](https://www.pexels.com/video/stone-carving-4457895/) — Engin Altundağ.
+- [Close up on Working with Grinder](https://www.pexels.com/video/close-up-on-working-with-grinder-10422190/) — Nishant Aneja.
+- [Polishing Marble Surface with Power Tool](https://www.pexels.com/video/polishing-marble-surface-with-power-tool-35217053/) — Sanjib Harijan.
+
+[Pexels licence](https://www.pexels.com/license/). The film illustrates general stoneworking, and does not depict the SS Art Temple workshop. The Art images (`assets/editorial/art-*.webp`) are AI-generated illustrative studies, not workshop photography. Both are labelled on the homepage. Replace the film and process imagery with approved original workshop footage whenever available and update the disclosure. The hero uses responsive still images on reduced-motion or data-saving settings; visitors can opt in with the play control.
+
+The About section reuses a catalogue image. Customer feedback is sourced from the public [Justdial listing](https://m.justdial.com/Makrana/S-S-ART-TEMPLE-Near-By-Ganesh-Colony-Ganesh-Colony/9999P1582-1582-250723142556-M7T9_BZDET) and [customer review listing](https://www.justdial.com/jdmart/Makrana/Designer/jdm-2182562-ent-5-9711662). The rating count is a December 2026 snapshot, not a live feed; keep verified information up to date. No fabricated reviews or review-rating structured markup.
 
 ## Build elsewhere
 
@@ -62,7 +70,7 @@ Serve the contents of `_site/` from any static host. Use a fresh output director
 
 ## Content and enquiries
 
-`tools/catalogue.py` holds the six editorial collection stories and FAQs. `tools/build.py` generates the homepage, six content-rich collection pages, 80 photo detail routes, cart, workshop, contact, 404, sitemap, robots and llms.txt. The collection pages are indexable; generic, unlabelled detail routes and the cart are noindex. Pages render useful search-readable content without JavaScript. The small scripts enhance mobile navigation, hero playback, and the enquiry cart.
+`tools/catalogue.py` holds the six editorial collection stories and FAQs. `tools/build.py` generates the homepage, six content-rich collection pages, 80 photo detail routes, cart, workshop, contact, 404, sitemap, robots and llms.txt. The collection pages are indexable; generic, unlabelled detail routes and the cart are noindex. Pages render useful search-readable content without JavaScript. The small scripts enhance mobile navigation, hero playback, the enquiry cart and the enquiry assistant. The chatbot welcomes visitors once per browser session (not on the cart page), asks for a collection and enquiry type, then creates a WhatsApp draft. It uses no AI service, personal-data storage or external widget. The floating WhatsApp link works without JavaScript.
 
 ## Cart and WhatsApp checkout
 

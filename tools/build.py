@@ -60,7 +60,7 @@ def header(root):
     return f'''<a class="skip" href="#main">Skip to content</a><header class="masthead"><div class="mast-inner">
     <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><i></i><i></i></button>
     <a class="brand" href="{root}index.html" aria-label="SS Art Temple home">{mark(root)}</a>
-    <nav id="primary-nav" aria-label="Main navigation"><a href="{root}index.html#collections">Craftsmanship</a><a href="{root}about/index.html">Our workshop</a><a href="{root}contact/index.html">Visit us</a></nav>
+    <nav id="primary-nav" aria-label="Main navigation"><a href="{root}index.html#about">About</a><a href="{root}index.html#collections">Craftsmanship</a><a href="{root}index.html#the-art">The Art</a><a href="{root}index.html#reviews">Reviews</a><a class="mobile-contact" href="{root}contact/index.html">Contact</a></nav>
     <div class="mast-actions"><a class="nav-enquire" href="{root}contact/index.html#enquire">Enquire</a><a class="cart-link" href="{root}cart/index.html" aria-label="Shopping cart"><span class="cart-icon" aria-hidden="true"></span><span class="cart-label">Cart</span><span class="cart-count" data-cart-count>0</span></a></div></div></header>'''
 
 def footer(root):
@@ -70,6 +70,21 @@ def footer(root):
     <div><h2>Workshop</h2>{action('Our story',root+'about/index.html','foot-link')}{action('Visit & enquire',root+'contact/index.html','foot-link')}{action('Order questions',root+'index.html#questions','foot-link')}</div>
     <div><h2>Get in touch</h2>{action(PHONE,'tel:+916375755651','foot-link')}{action('WhatsApp',WA,'foot-link')}<p>Daily, 9 am – 9 pm IST</p></div></div>
     <div class="wrap foot-base"><span>© SS Art Temple</span><span>Makrana, Rajasthan, India</span></div></footer>'''
+
+def chat_markup(root, route):
+    choices = ''.join(f'<button type="button" class="chat-choice" data-chat-category="{e(c["name"])}">{e(c["name"])}</button>' for c in CATEGORIES)
+    return f'''<aside class="chat-widget" data-auto-chat="{"false" if route == "cart/" else "true"}" aria-label="Customer enquiry">
+    <div class="chat-panel" id="chat-panel" hidden role="region" aria-labelledby="chat-title">
+      <header class="chat-head"><div class="chat-brand"><strong id="chat-title">SS Art Temple</strong><small>Enquiry assistant</small></div><button type="button" id="chat-close" class="chat-close" aria-label="Close chat">×</button></header>
+      <div class="chat-body">
+        <div class="chat-message" id="chat-greeting">Hi! Welcome to SS Art Temple. How can we help you today?</div>
+        <div id="chat-stage-one"><p class="chat-question">What are you looking for?</p><div class="chat-options">{choices}<button type="button" class="chat-choice" data-chat-category="Custom commission">Something custom</button></div></div>
+        <div id="chat-stage-two" hidden><p class="chat-answer" id="chat-category-answer"></p><p class="chat-message">Great choice. What would you like to know?</p><div class="chat-options chat-intents"><button class="chat-choice" type="button" data-chat-intent="Price and availability">Price &amp; availability</button><button class="chat-choice" type="button" data-chat-intent="Custom size or design">Custom size or design</button><button class="chat-choice" type="button" data-chat-intent="Delivery and installation">Delivery &amp; installation</button></div><button type="button" class="chat-back" data-chat-back="one">Change collection</button></div>
+        <div id="chat-stage-three" hidden><p class="chat-answer" id="chat-intent-answer"></p><p class="chat-message" id="chat-ready-message">Our workshop can help you with this. Continue to WhatsApp to discuss your requirements.</p><a class="chat-send" id="chat-send" href="{WA}" target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a><button class="chat-back" type="button" data-chat-back="two">Change requirement</button></div>
+      </div>
+    </div>
+    <div class="chat-launchers"><button id="chat-toggle" type="button" class="chat-launch" aria-label="Open enquiry assistant" aria-controls="chat-panel" aria-expanded="false" hidden><span class="chat-bubble" aria-hidden="true"></span><span>Need help?</span></button><a class="whatsapp-float" href="{WA}" target="_blank" rel="noopener noreferrer" aria-label="Chat with SS Art Temple on WhatsApp"><span aria-hidden="true" class="wa-bubble">☎</span><span class="wa-label">WhatsApp</span></a></div>
+    </aside>'''
 
 def crumbs(root, items):
     links = [f'<a href="{root}index.html">Home</a>']
@@ -110,8 +125,8 @@ def page(route, title, desc, body, *, trail=(), extra=(), page_type="WebPage", i
     <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(image)}">
     <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{e(image)}">
     <link rel="icon" href="{root}assets/emblem.svg" type="image/svg+xml"><link rel="preload" href="{root}assets/fonts/garamond-regular.woff" as="font" type="font/woff" crossorigin>
-    <link rel="stylesheet" href="{root}styles.css"><noscript><style>@media(max-width:760px){{.mast-inner{{height:auto;min-height:4.5rem;padding-block:.7rem;grid-template-columns:1fr auto}}.mast-inner .brand{{grid-column:1}}.menu-toggle{{display:none}}#primary-nav{{display:flex;position:static;grid-column:1/-1;grid-row:2;justify-content:center;gap:1rem;padding:0;border:0;box-shadow:none}}#primary-nav a{{border:0}}.nav-enquire{{grid-column:2;grid-row:1}}}}</style></noscript><script src="{root}app.js" defer></script><script src="{root}cart.js" defer></script><script type="application/ld+json">{ld}</script></head><body>
-    {header(root)}<div class="cart-toast" role="status" aria-live="polite" hidden></div><main id="main">{crumbs(root,trail) if trail and not missing else ''}{body}</main>{footer(root)}</body></html>''')
+    <link rel="stylesheet" href="{root}styles.css"><noscript><style>@media(max-width:760px){{.mast-inner{{height:auto;min-height:4.5rem;padding-block:.7rem;grid-template-columns:1fr auto}}.mast-inner .brand{{grid-column:1}}.menu-toggle{{display:none}}#primary-nav{{display:flex;position:static;grid-column:1/-1;grid-row:2;justify-content:center;gap:1rem;padding:0;border:0;box-shadow:none}}#primary-nav a{{border:0}}.nav-enquire{{grid-column:2;grid-row:1}}}}</style></noscript><script src="{root}app.js" defer></script><script src="{root}cart.js" defer></script><script src="{root}chat.js" defer></script><script type="application/ld+json">{ld}</script></head><body>
+    {header(root)}<div class="cart-toast" role="status" aria-live="polite" hidden></div><main id="main">{crumbs(root,trail) if trail and not missing else ''}{body}</main>{footer(root)}{chat_markup(root, route)}</body></html>''')
     if index:
         pages.append(url)
 
@@ -171,25 +186,47 @@ def collection_card(c):
     return f'''<a class="collection-card" href="{local(c['slug']+'/')}"><div class="collection-photo">{pic(c,'')}</div><div class="card-label"><h3>{e(c['name'])}</h3><span>{e(c['theme'])}</span></div></a>'''
 
 def home():
+    film = (ROOT/"hero1.mp4").is_file()
     video = ('''<video muted loop playsinline preload="none" aria-hidden="true" data-src="hero1.mp4"></video>
-    <button class="film-toggle" type="button" hidden>Play film</button>''' if (ROOT/"hero1.mp4").is_file() else "")
-    story = action("Inside the workshop","about/index.html","underlink")
+    <button class="film-toggle" type="button" hidden>Play film</button>''' if film else "")
+    story = action("Discover our story","about/index.html","underlink")
     home_faq = GENERAL_FAQS[1:]
     note = ('<p class="image-note">Collection imagery includes illustrative design studies. Current product photographs are available from the workshop.</p>' if any(not c['live'] for c in CATEGORIES) else '')
-    body = f'''<section class="hero"><div class="hero-photo"><picture><source media="(max-width: 680px)" srcset="{editorial}jaali-study-small.webp">
-    <img src="{editorial}jaali-study.webp" width="1000" height="1333" alt="Circular floral jaali framed by a carved marble arch, design study" fetchpriority="high"></picture></div>{video}
+    mandirs=CATEGORIES[0]
+    about_photo=product_img(mandirs['live'][1 if len(mandirs['live'])>1 else 0],'') if mandirs['live'] else pic(mandirs,'')
+    reviews_url = "https://m.justdial.com/Makrana/S-S-ART-TEMPLE-Near-By-Ganesh-Colony-Ganesh-Colony/9999P1582-1582-250723142556-M7T9_BZDET"
+    review_detail = "https://www.justdial.com/jdmart/Makrana/Designer/jdm-2182562-ent-5-9711662"
+    body = f'''<section class="hero craft-hero"><div class="hero-photo"><picture><source media="(max-width: 680px)" srcset="{editorial}craft-hero-small.webp">
+    <img src="{editorial}craft-hero.webp" width="960" height="540" alt="Hands using a hammer and chisel to shape an unfinished stone carving, illustrative process photograph" fetchpriority="high"></picture></div>{video}
     <div class="hero-inner wrap"><div class="hero-copy"><p class="overline ornament">Makrana · Since 1962</p>
-    <h1>The art of<br><em>Makrana marble.</em></h1><p class="hero-intro">Hand-carved mandirs, fountains and objects for the home, from our family workshop in Rajasthan.</p>
-    {action('Explore our craftsmanship','#collections','btn ivory')}</div></div></section>
+    <h1>The art of<br><em>Makrana marble.</em></h1><p class="hero-intro">Where patience, precision and stone become a lasting expression of Indian craftsmanship.</p>
+    {action('Explore our craftsmanship','#collections','btn ivory')}</div></div>
+    <a class="film-credit" href="#the-art">Illustrative craft film</a></section>
+    <section class="atelier home-about" id="about"><div class="wrap atelier-grid"><figure class="atelier-pic">{about_photo}</figure>
+    <div class="atelier-copy"><p class="overline ornament">About SS Art Temple</p><h2>A legacy<br><em>carved in stone.</em></h2>
+    <p>Since 1962, SS Art Temple has carried forward a family tradition of marble craftsmanship in Makrana, Rajasthan. Our work brings the enduring beauty of white marble into sacred spaces, architectural details and everyday objects.</p>
+    <p>From the proportions of a mandir to the delicacy of a pierced jaali or the flowing form of a fountain, each commission begins with the customer's space, vision and requirements. Three generations of stoneworking heritage inform the care given to every curve, motif and finish.</p>
+    {story}</div></div></section>
     <section class="wrap section" id="collections"><div class="section-title centered"><p class="overline">A legacy carved in stone · Since 1962</p><h2>Our <em>Craftsmanship</em></h2></div>
     <div class="collection-grid">{''.join(collection_card(c) for c in CATEGORIES)}</div>{note}</section>
-    <section class="atelier"><div class="wrap atelier-grid"><figure class="atelier-pic"><img src="{editorial}inlay-detail.webp" alt="A close-up study of coloured stone being set into a floral marble pattern" width="640" height="960" loading="lazy"></figure>
-    <div class="atelier-copy"><p class="overline ornament">The Makrana workshop</p><h2>Three generations<br>of <em>stonework.</em></h2>
-    <p>SS Art Temple has worked in marble since 1962. In our workshop, a mandir takes shape in the arch of a doorway, the cut of a jaali and the final polish of the stone.</p>{story}</div></div></section>
-    <section class="wrap section qa-split" id="questions"><div><p class="overline">Before you commission</p><h2>Your <em>questions.</em></h2></div>{faq_markup(home_faq)}</section>
+    <section class="art-section tint" id="the-art"><div class="wrap section">
+      <div class="section-title centered"><p class="overline">The Art</p><h2>From stone to <em>timeless form.</em></h2><p class="lead art-intro">Marble art is the transformation of natural stone through thoughtful design, skilled carving and careful finishing. The beauty of the finished piece starts long before its final polish.</p></div>
+      <div class="art-process">
+        <article class="art-stage"><figure><img src="{editorial}art-design.webp" width="680" height="680" loading="lazy" decoding="async" alt="Illustrative study of a craftsman drawing a decorative temple motif onto raw marble"></figure><h3>Drawing the form</h3><p>A commission begins with the right stone, proportions and a considered drawing. The motif is marked with reference to the intended shape, placement and dimensions, whether it is a shrine, jaali or relief panel.</p></article>
+        <article class="art-stage"><figure><img src="{editorial}art-carving.webp" width="680" height="680" loading="lazy" decoding="async" alt="Illustrative study of hands using a hammer and chisel to carve an unfinished lotus relief in white marble"></figure><h3>Carving the detail</h3><p>Shaping and carving give the design depth. Floral relief, arches, pillars and pierced patterns emerge gradually as the stone is worked. Depending on the pattern, precision machining and hand finishing can complement traditional carving.</p></article>
+        <article class="art-stage"><figure><img src="{editorial}art-finishing.webp" width="680" height="680" loading="lazy" decoding="async" alt="Illustrative study of wet hand polishing a carved marble floral panel"></figure><h3>Refining the finish</h3><p>The final surfaces, edges and carved transitions are refined to bring out the natural character of marble. The appropriate finish is discussed for the chosen piece, its use, care and installation.</p></article>
+      </div><p class="art-media-note">Illustrative process studies (AI-generated images). Hero craft film uses licensed stock footage of stone carving, shaping and polishing by <a href="https://www.pexels.com/video/stone-carving-4457895/" target="_blank" rel="noopener noreferrer">Engin Altundağ</a>, <a href="https://www.pexels.com/video/close-up-on-working-with-grinder-10422190/" target="_blank" rel="noopener noreferrer">Nishant Aneja</a> and <a href="https://www.pexels.com/video/polishing-marble-surface-with-power-tool-35217053/" target="_blank" rel="noopener noreferrer">Sanjib Harijan</a> on Pexels; not footage of the SS Art Temple workshop.</p>
+      <div class="art-cta">{action("Explore our craftsmanship","#collections","underlink")}</div>
+    </div></section>
+    <section class="wrap section reviews-section" id="reviews">
+      <div class="review-layout"><div class="review-summary"><p class="overline ornament">Customer reviews</p><h2>Words of <em>trust.</em></h2><div class="review-score"><strong>5.0</strong><div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span><p>13 ratings · Justdial</p></div></div><p class="review-source">Public listing snapshot, December 2026.</p><a class="underlink" href="{reviews_url}" target="_blank" rel="noopener noreferrer">Read reviews on Justdial ↗</a></div>
+      <div class="review-quotes"><blockquote><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span><p>“Good work”</p><cite>Kajal Goyal · <a href="{reviews_url}" target="_blank" rel="noopener noreferrer">Justdial</a></cite></blockquote><blockquote><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span><p>A customer praised the team's product knowledge and help choosing stone for their kitchen.</p><cite>Mohd javeb · <a href="{review_detail}" target="_blank" rel="noopener noreferrer">Justdial review, summarised</a></cite></blockquote></div>
+      </div></section>
+    <section class="wrap section qa-split home-answers" id="questions"><div><p class="overline">Before you commission</p><h2>Your <em>questions.</em></h2></div>{faq_markup(home_faq)}</section>
     <section class="enquire-band"><div class="wrap"><div><p class="overline">Custom commissions</p><h2>Have a piece <em>in mind?</em></h2></div>{action('Speak to the workshop','contact/index.html#enquire','btn ivory')}</div></section>'''
-    page('',"SS Art Temple | Makrana Marble Mandirs, Fountains & Handicrafts","Explore marble mandirs, fountains, handicrafts, Tulsi pots, jaali and wall murals from SS Art Temple, a family marble workshop in Makrana, Rajasthan, established in 1962.",body,
-         extra=[business(),{"@type":"WebSite","@id":BASE+"#website","url":BASE,"name":SITE_NAME,"publisher":{"@id":BASE+"#workshop"}},graph_faq(home_faq)])
+    page('',"SS Art Temple | Makrana Marble Mandirs, Fountains & Handicrafts","Explore marble mandirs, fountains, handicrafts, Tulsi pots, jaali and wall murals from SS Art Temple, a family marble workshop in Makrana, Rajasthan, established in 1962. Discover our craft and request a custom quote.",body,
+         extra=[business(),{"@type":"WebSite","@id":BASE+"#website","url":BASE,"name":SITE_NAME,"publisher":{"@id":BASE+"#workshop"}},graph_faq(home_faq)],
+         share_image=editorial+"craft-hero.webp")
 
 def cart_button(product):
     return f'<button type="button" class="btn add-cart" data-add-cart="{e(product["ref"])}" aria-pressed="false" hidden>Add to cart</button>'
@@ -338,7 +375,7 @@ def discovery():
     write("sitemap.xml",tostring(sitemap,encoding="utf-8",xml_declaration=True).decode())
     write("robots.txt","User-agent: *\nAllow: /\n\nSitemap: "+BASE+"sitemap.xml\n")
     notes=['# SS Art Temple','', '> Family marble workshop in Makrana, Rajasthan, India, established in 1962. The workshop makes custom carved marble work and stone inlay.', '',
-           '## Official pages','',f'- [Home]({BASE}): Six craftsmanship collections and common commissioning questions.',f'- [Our workshop]({BASE}about/): History, materials and craft.',
+           '## Official pages','',f'- [Home]({BASE}): About the family workshop, six craftsmanship collections, marble artistry, public customer feedback and commissioning questions.',f'- [Our workshop]({BASE}about/): History, materials and craft.',
            f'- [Contact]({BASE}contact/): Visit the workshop or enquire about a design.','','## Craftsmanship','']
     notes += [f'- [{c["name"]}]({BASE}{c["slug"]}/): {c["theme"]}.' for c in CATEGORIES]
     notes += ['','## Contact','',ADDRESS+'.',f'Phone and WhatsApp: {PHONE}. Open daily 9 am to 9 pm IST.',
@@ -354,7 +391,7 @@ if __name__ == "__main__":
         for folder in ("editorial", "fonts"):
             shutil.copytree(ROOT/"assets"/folder, output/"assets"/folder, dirs_exist_ok=True)
         shutil.copy2(ROOT/"assets/emblem.svg", output/"assets/emblem.svg")
-        for filename in ("styles.css","app.js","cart.js","hero1.mp4"):
+        for filename in ("styles.css","app.js","cart.js","chat.js","hero1.mp4"):
             if (ROOT/filename).is_file():
                 shutil.copy2(ROOT/filename,output/filename)
     prepare_products()
