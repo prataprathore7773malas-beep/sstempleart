@@ -53,6 +53,6 @@
     timer=setTimeout(()=>{
       if(document.visibilityState==='visible'&&!shown()&&!document.activeElement?.matches('input,textarea,select'))open(false);
       else remember();
-    },1400);
+    },5000);
   }
 })();

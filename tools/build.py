@@ -31,6 +31,7 @@ PHONE = "+91 63757 55651"
 WA = "https://wa.me/916375755651"
 ADDRESS = "Ghati Road, near Ganesh Colony, Makrana 341505, Rajasthan, India"
 MAP = "https://www.google.com/maps/search/?" + urlencode({"api": 1, "query": "SS Art Temple, " + ADDRESS})
+MAP_EMBED = "https://maps.google.com/maps?" + urlencode({"q": ADDRESS, "z": 15, "output": "embed"})
 SITE_NAME = "SS Art Temple"
 editorial = "assets/editorial/"
 pages = []
@@ -67,7 +68,7 @@ def footer(root):
     return f'''<footer><div class="wrap footer-grid"><div><a class="brand foot-brand" href="{root}index.html">{mark(root)}</a>
     <p>Marble carving and inlay from<br>Makrana, Rajasthan.</p></div>
     <div><h2>Craftsmanship</h2>{''.join(action(c['name'],root+local(c['slug']+'/'),'foot-link') for c in CATEGORIES)}</div>
-    <div><h2>Workshop</h2>{action('Our story',root+'about/index.html','foot-link')}{action('Visit & enquire',root+'contact/index.html','foot-link')}{action('Order questions',root+'index.html#questions','foot-link')}</div>
+    <div><h2>Workshop</h2>{action('Our story',root+'about/index.html','foot-link')}{action('Visit & enquire',root+'contact/index.html','foot-link')}{action('Directions',root+'index.html#location','foot-link')}{action('Order questions',root+'index.html#questions','foot-link')}</div>
     <div><h2>Get in touch</h2>{action(PHONE,'tel:+916375755651','foot-link')}{action('WhatsApp',WA,'foot-link')}<p>Daily, 9 am – 9 pm IST</p></div></div>
     <div class="wrap foot-base"><span>© SS Art Temple</span><span>Makrana, Rajasthan, India</span></div></footer>'''
 
@@ -83,7 +84,7 @@ def chat_markup(root, route):
         <div id="chat-stage-three" hidden><p class="chat-answer" id="chat-intent-answer"></p><p class="chat-message" id="chat-ready-message">Our workshop can help you with this. Continue to WhatsApp to discuss your requirements.</p><a class="chat-send" id="chat-send" href="{WA}" target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a><button class="chat-back" type="button" data-chat-back="two">Change requirement</button></div>
       </div>
     </div>
-    <div class="chat-launchers"><button id="chat-toggle" type="button" class="chat-launch" aria-label="Open enquiry assistant" aria-controls="chat-panel" aria-expanded="false" hidden><span class="chat-bubble" aria-hidden="true"></span><span>Need help?</span></button><a class="whatsapp-float" href="{WA}" target="_blank" rel="noopener noreferrer" aria-label="Chat with SS Art Temple on WhatsApp"><span aria-hidden="true" class="wa-bubble">☎</span><span class="wa-label">WhatsApp</span></a></div>
+    <div class="chat-launchers"><button id="chat-toggle" type="button" class="chat-launch" aria-label="Open enquiry assistant" aria-controls="chat-panel" aria-expanded="false" hidden><span class="chat-bubble" aria-hidden="true"></span><span>Need help?</span></button><a class="whatsapp-float" href="{WA}" target="_blank" rel="noopener noreferrer" aria-label="Chat with SS Art Temple on WhatsApp"><svg class="wa-icon" width="29" height="29" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.04 2a9.9 9.9 0 0 0-8.55 14.9L2.08 22l5.22-1.37A9.91 9.91 0 1 0 12.04 2Zm0 18.11a8.22 8.22 0 0 1-4.19-1.15l-.31-.18-3.1.81.83-3.02-.2-.31a8.22 8.22 0 1 1 6.97 3.85Zm4.51-6.17c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.12-.17.25-.64.81-.79.98-.14.16-.29.18-.54.06-.24-.13-1.04-.39-1.99-1.23-.74-.66-1.24-1.48-1.38-1.73-.15-.25-.02-.38.11-.51.11-.11.24-.29.37-.43.12-.14.16-.25.24-.41.08-.17.04-.31-.02-.43-.06-.12-.55-1.33-.75-1.82-.2-.48-.41-.41-.55-.42h-.47c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.88 2.39 1 2.56c.13.16 1.74 2.65 4.22 3.72.59.25 1.05.4 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.2-.58.2-1.08.14-1.18-.06-.11-.22-.17-.47-.29Z"/></svg></a></div>
     </aside>'''
 
 def crumbs(root, items):
@@ -188,20 +189,21 @@ def collection_card(c):
 def home():
     film = (ROOT/"hero1.mp4").is_file()
     video = ('''<video muted loop playsinline preload="none" aria-hidden="true" data-src="hero1.mp4"></video>
-    <button class="film-toggle" type="button" hidden>Play film</button>''' if film else "")
+    <button class="film-toggle motion-access" type="button" hidden>Control background motion</button>''' if film else "")
     story = action("Discover our story","about/index.html","underlink")
     home_faq = GENERAL_FAQS[1:]
     note = ('<p class="image-note">Collection imagery includes illustrative design studies. Current product photographs are available from the workshop.</p>' if any(not c['live'] for c in CATEGORIES) else '')
     mandirs=CATEGORIES[0]
     about_photo=product_img(mandirs['live'][1 if len(mandirs['live'])>1 else 0],'') if mandirs['live'] else pic(mandirs,'')
+    murals=next(c for c in CATEGORIES if c['slug']=='wall-murals-cnc')
+    commission_photo=product_img(murals['live'][1 if len(murals['live'])>1 else 0],'') if murals['live'] else pic(murals,'')
     reviews_url = "https://m.justdial.com/Makrana/S-S-ART-TEMPLE-Near-By-Ganesh-Colony-Ganesh-Colony/9999P1582-1582-250723142556-M7T9_BZDET"
     review_detail = "https://www.justdial.com/jdmart/Makrana/Designer/jdm-2182562-ent-5-9711662"
     body = f'''<section class="hero craft-hero"><div class="hero-photo"><picture><source media="(max-width: 680px)" srcset="{editorial}craft-hero-small.webp">
     <img src="{editorial}craft-hero.webp" width="960" height="540" alt="Hands using a hammer and chisel to shape an unfinished stone carving, illustrative process photograph" fetchpriority="high"></picture></div>{video}
-    <div class="hero-inner wrap"><div class="hero-copy"><p class="overline ornament">Makrana · Since 1962</p>
+    <div class="hero-inner wrap"><div class="hero-copy">
     <h1>The art of<br><em>Makrana marble.</em></h1><p class="hero-intro">Where patience, precision and stone become a lasting expression of Indian craftsmanship.</p>
-    {action('Explore our craftsmanship','#collections','btn ivory')}</div></div>
-    <a class="film-credit" href="#the-art">Illustrative craft film</a></section>
+    {action('Explore our craftsmanship','#collections','btn ivory')}</div></div></section>
     <section class="atelier home-about" id="about"><div class="wrap atelier-grid"><figure class="atelier-pic">{about_photo}</figure>
     <div class="atelier-copy"><p class="overline ornament">About SS Art Temple</p><h2>A legacy<br><em>carved in stone.</em></h2>
     <p>Since 1962, SS Art Temple has carried forward a family tradition of marble craftsmanship in Makrana, Rajasthan. Our work brings the enduring beauty of white marble into sacred spaces, architectural details and everyday objects.</p>
@@ -218,12 +220,22 @@ def home():
       </div><p class="art-media-note">Illustrative process studies (AI-generated images). Hero craft film uses licensed stock footage of stone carving, shaping and polishing by <a href="https://www.pexels.com/video/stone-carving-4457895/" target="_blank" rel="noopener noreferrer">Engin Altundağ</a>, <a href="https://www.pexels.com/video/close-up-on-working-with-grinder-10422190/" target="_blank" rel="noopener noreferrer">Nishant Aneja</a> and <a href="https://www.pexels.com/video/polishing-marble-surface-with-power-tool-35217053/" target="_blank" rel="noopener noreferrer">Sanjib Harijan</a> on Pexels; not footage of the SS Art Temple workshop.</p>
       <div class="art-cta">{action("Explore our craftsmanship","#collections","underlink")}</div>
     </div></section>
+    <section class="wrap section commission-section" id="bespoke"><div class="section-title centered"><p class="overline">Bespoke marble art</p><h2>Made for <em>your space.</em></h2><p class="lead commission-intro">From a sacred corner to a statement wall, explore carved marble designs tailored to the character and proportions of your space.</p></div>
+      <div class="commission-grid"><figure class="commission-photo">{commission_photo}</figure>
+      <div class="commission-copy"><h3>Your vision, in marble.</h3><p>Whether you have a reference image, a rough idea or a specific architectural requirement, begin with the collection that inspires you. Share your space, measurements and preferred detailing so the workshop can discuss the right design, stone finish and quotation.</p>
+      <dl class="commission-steps"><div><dt>Share your inspiration</dt><dd>A photo or sketch of the design you have in mind.</dd></div><div><dt>Discuss your dimensions</dt><dd>Share available space, carving details and finish.</dd></div><div><dt>Request your quotation</dt><dd>Confirm design, pricing, delivery and installation requirements.</dd></div></dl>
+      {action('Discuss a custom design',enquiry('Hello SS Art Temple, I would like to discuss a bespoke marble design.'),'btn')}</div></div>
+    </section>
     <section class="wrap section reviews-section" id="reviews">
       <div class="review-layout"><div class="review-summary"><p class="overline ornament">Customer reviews</p><h2>Words of <em>trust.</em></h2><div class="review-score"><strong>5.0</strong><div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span><p>13 ratings · Justdial</p></div></div><p class="review-source">Public listing snapshot, December 2026.</p><a class="underlink" href="{reviews_url}" target="_blank" rel="noopener noreferrer">Read reviews on Justdial ↗</a></div>
       <div class="review-quotes"><blockquote><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span><p>“Good work”</p><cite>Kajal Goyal · <a href="{reviews_url}" target="_blank" rel="noopener noreferrer">Justdial</a></cite></blockquote><blockquote><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span><p>A customer praised the team's product knowledge and help choosing stone for their kitchen.</p><cite>Mohd javeb · <a href="{review_detail}" target="_blank" rel="noopener noreferrer">Justdial review, summarised</a></cite></blockquote></div>
       </div></section>
     <section class="wrap section qa-split home-answers" id="questions"><div><p class="overline">Before you commission</p><h2>Your <em>questions.</em></h2></div>{faq_markup(home_faq)}</section>
-    <section class="enquire-band"><div class="wrap"><div><p class="overline">Custom commissions</p><h2>Have a piece <em>in mind?</em></h2></div>{action('Speak to the workshop','contact/index.html#enquire','btn ivory')}</div></section>'''
+    <section class="tint visit-section" id="location"><div class="wrap section">
+      <div class="section-title centered"><p class="overline">Visit us</p><h2>Find us in <em>Makrana.</em></h2><p class="lead">Explore our marble craftsmanship at the SS Art Temple workshop in Rajasthan.</p></div>
+      <div class="location-grid"><div class="location-details"><h3>SS Art Temple</h3><address>{e(ADDRESS)}</address><p>Open daily, 9 am – 9 pm IST.</p><a class="underlink" href="tel:+916375755651">{PHONE}</a><div class="location-actions"><a class="btn" href="{e(MAP)}" target="_blank" rel="noopener noreferrer">Get directions on Google Maps</a>{action('Enquire on WhatsApp',WA,'underlink')}</div></div>
+      <div class="location-map"><iframe title="Google Maps search for SS Art Temple, Ghati Road, Makrana" src="{e(MAP_EMBED)}" width="800" height="440" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><p class="map-note">Map shows the workshop address search. Confirm the exact entrance with the workshop before visiting.</p></div></div>
+    </div></section>'''
     page('',"SS Art Temple | Makrana Marble Mandirs, Fountains & Handicrafts","Explore marble mandirs, fountains, handicrafts, Tulsi pots, jaali and wall murals from SS Art Temple, a family marble workshop in Makrana, Rajasthan, established in 1962. Discover our craft and request a custom quote.",body,
          extra=[business(),{"@type":"WebSite","@id":BASE+"#website","url":BASE,"name":SITE_NAME,"publisher":{"@id":BASE+"#workshop"}},graph_faq(home_faq)],
          share_image=editorial+"craft-hero.webp")
@@ -375,7 +387,7 @@ def discovery():
     write("sitemap.xml",tostring(sitemap,encoding="utf-8",xml_declaration=True).decode())
     write("robots.txt","User-agent: *\nAllow: /\n\nSitemap: "+BASE+"sitemap.xml\n")
     notes=['# SS Art Temple','', '> Family marble workshop in Makrana, Rajasthan, India, established in 1962. The workshop makes custom carved marble work and stone inlay.', '',
-           '## Official pages','',f'- [Home]({BASE}): About the family workshop, six craftsmanship collections, marble artistry, public customer feedback and commissioning questions.',f'- [Our workshop]({BASE}about/): History, materials and craft.',
+           '## Official pages','',f'- [Home]({BASE}): About the family workshop, six craftsmanship collections, marble artistry, bespoke commissions, public customer feedback, frequently asked questions and workshop directions.',f'- [Our workshop]({BASE}about/): History, materials and craft.',
            f'- [Contact]({BASE}contact/): Visit the workshop or enquire about a design.','','## Craftsmanship','']
     notes += [f'- [{c["name"]}]({BASE}{c["slug"]}/): {c["theme"]}.' for c in CATEGORIES]
     notes += ['','## Contact','',ADDRESS+'.',f'Phone and WhatsApp: {PHONE}. Open daily 9 am to 9 pm IST.',

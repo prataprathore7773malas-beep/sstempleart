@@ -43,7 +43,7 @@
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => {
       movie.classList.toggle('playing', movie.readyState >= 2);
-      control.textContent = movie.paused ? 'Play film' : 'Pause film';
+      control.textContent = movie.paused ? 'Resume background motion' : 'Stop background motion';
     };
     const play = () => {
       if (!movie.hasAttribute('src')) movie.src = movie.dataset.src;
@@ -51,6 +51,11 @@
     };
     control.hidden = false;
     control.addEventListener('click', () => movie.paused ? play() : movie.pause());
+    movie.closest('.hero').addEventListener('click', event => {
+      if (!event.target.closest('a,button') && !window.getSelection()?.toString()) {
+        movie.paused ? play() : movie.pause();
+      }
+    });
     movie.addEventListener('playing', update);
     movie.addEventListener('pause', update);
     movie.addEventListener('error', () => {
