@@ -16,7 +16,7 @@
       }
     });
     document.addEventListener('click', event => { if (!event.target.closest('.masthead')) setOpen(false); });
-    matchMedia('(min-width: 761px)').addEventListener('change', () => setOpen(false));
+    matchMedia('(min-width: 1101px)').addEventListener('change', () => setOpen(false));
   }
 
   const form = document.querySelector('#enquiry');
@@ -39,30 +39,27 @@
 
   const movie = document.querySelector('.hero video');
   if (movie) {
-    const control = document.querySelector('.film-toggle');
+    const control = document.querySelector('#film-access');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => {
       movie.classList.toggle('playing', movie.readyState >= 2);
-      control.textContent = movie.paused ? 'Resume background motion' : 'Stop background motion';
+      if(control) {control.textContent = movie.paused ? 'Resume background motion' : 'Stop background motion';control.setAttribute('aria-pressed', String(!movie.paused));}
     };
     const play = () => {
-      if (!movie.hasAttribute('src')) movie.src = movie.dataset.src;
+      if (!movie.hasAttribute('src')) movie.src = matchMedia('(max-width: 760px)').matches && movie.dataset.mobileSrc ? movie.dataset.mobileSrc : movie.dataset.src;
       movie.play().catch(update);
     };
-    control.hidden = false;
-    control.addEventListener('click', () => movie.paused ? play() : movie.pause());
-    movie.closest('.hero').addEventListener('click', event => {
-      if (!event.target.closest('a,button') && !window.getSelection()?.toString()) {
-        movie.paused ? play() : movie.pause();
-      }
-    });
+    if(control){control.hidden = false;control.addEventListener('click', () => movie.paused ? play() : movie.pause());}
     movie.addEventListener('playing', update);
     movie.addEventListener('pause', update);
     movie.addEventListener('error', () => {
-      control.hidden = true;
+      if(control) control.hidden = true;
       movie.classList.remove('playing');
     });
     motion.addEventListener('change', () => { if (motion.matches) movie.pause(); });
-    if (!motion.matches && !navigator.connection?.saveData) play();
+    if (!motion.matches && !navigator.connection?.saveData) {
+      if ('requestIdleCallback' in window) requestIdleCallback(play,{timeout:1200});
+      else setTimeout(play,250);
+    }
   }
 })();

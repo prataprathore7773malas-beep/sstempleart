@@ -8,17 +8,14 @@
   const closeBtn=widget.querySelector('#chat-close');
   const stages=['one','two','three'].map(n=>widget.querySelector('#chat-stage-'+n));
   const send=widget.querySelector('#chat-send');
-  const SESSION='ss-art-chat-shown-v1';
   let chosenCategory='',chosenIntent='',timer;
-  function remember(){try{sessionStorage.setItem(SESSION,'1');}catch{}}
-  function shown(){try{return sessionStorage.getItem(SESSION)==='1';}catch{return false;}}
   function open(manual){
-    clearTimeout(timer);remember();panel.hidden=false;openBtn.setAttribute('aria-expanded','true');openBtn.setAttribute('aria-label','Close enquiry assistant');
+    clearTimeout(timer);panel.hidden=false;openBtn.setAttribute('aria-expanded','true');openBtn.setAttribute('aria-label','Close enquiry assistant');
     // Never steal focus for the welcome popup.
     if(manual)closeBtn.focus({preventScroll:true});
   }
   function close(manual){
-    clearTimeout(timer);remember();panel.hidden=true;openBtn.setAttribute('aria-expanded','false');openBtn.setAttribute('aria-label','Open enquiry assistant');
+    clearTimeout(timer);panel.hidden=true;openBtn.setAttribute('aria-expanded','false');openBtn.setAttribute('aria-label','Open enquiry assistant');
     if(manual)openBtn.focus({preventScroll:true});
   }
   function stage(n){
@@ -48,11 +45,18 @@
       stage(back.dataset.chatBack==='one'?0:1);
     }
   });
-  // Show once per browser session. Skip unsolicited popups on checkout.
-  if(widget.dataset.autoChat==='true'&&!shown()){
-    timer=setTimeout(()=>{
-      if(document.visibilityState==='visible'&&!shown()&&!document.activeElement?.matches('input,textarea,select'))open(false);
-      else remember();
-    },5000);
+  // Every page navigation or reload gets a fresh welcome, even for returning users.
+  // A manual close cancels only the current page's timer; no session suppression.
+  function scheduleWelcome(){
+    clearTimeout(timer);
+    timer=setTimeout(()=>open(false),3500);
   }
+  scheduleWelcome();
+  window.addEventListener('pageshow', event => {
+    if(event.persisted){
+      close(false);
+      stages.forEach((node,i)=>node.hidden=i!==0);
+      scheduleWelcome();
+    }
+  });
 })();

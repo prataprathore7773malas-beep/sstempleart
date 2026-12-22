@@ -1,5 +1,6 @@
 """Render the static catalogue from the photographs present in the checkout."""
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -36,6 +37,23 @@ SITE_NAME = "SS Art Temple"
 editorial = "assets/editorial/"
 pages = []
 collection_images = {}
+_versioned_assets = {}
+
+def versioned(name):
+    """Use content-addressed filenames so new deploys cannot pair new HTML with stale mobile CSS/JS."""
+    if name not in _versioned_assets:
+        original = ROOT / name
+        if not original.is_file():
+            return name
+        digest = hashlib.sha256(original.read_bytes()).hexdigest()[:12]
+        path = Path(name)
+        fingerprinted = path.with_name(f"{path.stem}.{digest}{path.suffix}").as_posix()
+        dest = output / fingerprinted
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(original, dest)
+        _versioned_assets[name] = fingerprinted
+    return _versioned_assets[name]
+
 
 def e(value):
     return escape(str(value), quote=True)
@@ -74,7 +92,7 @@ def footer(root):
 
 def chat_markup(root, route):
     choices = ''.join(f'<button type="button" class="chat-choice" data-chat-category="{e(c["name"])}">{e(c["name"])}</button>' for c in CATEGORIES)
-    return f'''<aside class="chat-widget" data-auto-chat="{"false" if route == "cart/" else "true"}" aria-label="Customer enquiry">
+    return f'''<aside class="chat-widget" data-auto-chat="true" aria-label="Customer enquiry">
     <div class="chat-panel" id="chat-panel" hidden role="region" aria-labelledby="chat-title">
       <header class="chat-head"><div class="chat-brand"><strong id="chat-title">SS Art Temple</strong><small>Enquiry assistant</small></div><button type="button" id="chat-close" class="chat-close" aria-label="Close chat">×</button></header>
       <div class="chat-body">
@@ -119,14 +137,14 @@ def page(route, title, desc, body, *, trail=(), extra=(), page_type="WebPage", i
     graph += list(extra)
     ld = json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False,separators=(',',':')).replace("<","\\u003c")
     image = BASE + (share_image or editorial+"jaali-study.webp")
-    write(path, f'''<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    write(path, f'''<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="{'index,follow' if index else 'noindex,follow'}">
     <link rel="canonical" href="{e(url)}"><meta name="theme-color" content="#f9f6ef">
     <meta property="og:type" content="website"><meta property="og:site_name" content="SS Art Temple"><meta property="og:locale" content="en_IN">
     <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(image)}">
     <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{e(image)}">
     <link rel="icon" href="{root}assets/emblem.svg" type="image/svg+xml"><link rel="preload" href="{root}assets/fonts/garamond-regular.woff" as="font" type="font/woff" crossorigin>
-    <link rel="stylesheet" href="{root}styles.css"><noscript><style>@media(max-width:760px){{.mast-inner{{height:auto;min-height:4.5rem;padding-block:.7rem;grid-template-columns:1fr auto}}.mast-inner .brand{{grid-column:1}}.menu-toggle{{display:none}}#primary-nav{{display:flex;position:static;grid-column:1/-1;grid-row:2;justify-content:center;gap:1rem;padding:0;border:0;box-shadow:none}}#primary-nav a{{border:0}}.nav-enquire{{grid-column:2;grid-row:1}}}}</style></noscript><script src="{root}app.js" defer></script><script src="{root}cart.js" defer></script><script src="{root}chat.js" defer></script><script type="application/ld+json">{ld}</script></head><body>
+    <link rel="stylesheet" href="{root}{versioned("styles.css")}"><noscript><style>@media(max-width:760px){{.mast-inner{{height:auto;min-height:4.5rem;padding-block:.7rem;grid-template-columns:1fr auto}}.mast-inner .brand{{grid-column:1}}.menu-toggle{{display:none}}#primary-nav{{display:flex;position:static;grid-column:1/-1;grid-row:2;justify-content:center;gap:1rem;padding:0;border:0;box-shadow:none}}#primary-nav a{{border:0}}.nav-enquire{{grid-column:2;grid-row:1}}}}</style></noscript><script src="{root}{versioned("app.js")}" defer></script><script src="{root}{versioned("cart.js")}" defer></script><script src="{root}{versioned("chat.js")}" defer></script><script type="application/ld+json">{ld}</script></head><body>
     {header(root)}<div class="cart-toast" role="status" aria-live="polite" hidden></div><main id="main">{crumbs(root,trail) if trail and not missing else ''}{body}</main>{footer(root)}{chat_markup(root, route)}</body></html>''')
     if index:
         pages.append(url)
@@ -188,19 +206,20 @@ def collection_card(c):
 
 def home():
     film = (ROOT/"hero1.mp4").is_file()
-    video = ('''<video muted loop playsinline preload="none" aria-hidden="true" data-src="hero1.mp4"></video>
-    <button class="film-toggle motion-access" type="button" hidden>Control background motion</button>''' if film else "")
+    mobile_film = versioned("hero-mobile.mp4") if (ROOT/"hero-mobile.mp4").is_file() else versioned("hero1.mp4")
+    video = (f'<video id="craft-film" muted loop playsinline preload="none" aria-hidden="true" data-src="{versioned("hero1.mp4")}" data-mobile-src="{mobile_film}"></video>' if film else "")
+    motion_control = '<button id="film-access" class="film-access" aria-controls="craft-film" aria-pressed="true" type="button" hidden>Control background motion</button>' if film else '' 
     story = action("Discover our story","about/index.html","underlink")
     home_faq = GENERAL_FAQS[1:]
     note = ('<p class="image-note">Collection imagery includes illustrative design studies. Current product photographs are available from the workshop.</p>' if any(not c['live'] for c in CATEGORIES) else '')
     mandirs=CATEGORIES[0]
-    about_photo=product_img(mandirs['live'][1 if len(mandirs['live'])>1 else 0],'') if mandirs['live'] else pic(mandirs,'')
+    about_photo=product_img(mandirs['live'][1 if len(mandirs['live'])>1 else 0],'',lazy=False) if mandirs['live'] else pic(mandirs,'')
     murals=next(c for c in CATEGORIES if c['slug']=='wall-murals-cnc')
     commission_photo=product_img(murals['live'][1 if len(murals['live'])>1 else 0],'') if murals['live'] else pic(murals,'')
     reviews_url = "https://m.justdial.com/Makrana/S-S-ART-TEMPLE-Near-By-Ganesh-Colony-Ganesh-Colony/9999P1582-1582-250723142556-M7T9_BZDET"
     review_detail = "https://www.justdial.com/jdmart/Makrana/Designer/jdm-2182562-ent-5-9711662"
-    body = f'''<section class="hero craft-hero"><div class="hero-photo"><picture><source media="(max-width: 680px)" srcset="{editorial}craft-hero-small.webp">
-    <img src="{editorial}craft-hero.webp" width="960" height="540" alt="Hands using a hammer and chisel to shape an unfinished stone carving, illustrative process photograph" fetchpriority="high"></picture></div>{video}
+    body = f'''<section class="hero craft-hero"><div class="hero-photo"><picture><source media="(max-width: 680px)" srcset="{versioned(editorial+"craft-hero-small.webp")}">
+    <img src="{versioned(editorial+"craft-hero.webp")}" width="832" height="466" alt="Illustrative artisan hand-carving a white marble mandir pillar" fetchpriority="high"></picture></div>{video}
     <div class="hero-inner wrap"><div class="hero-copy">
     <h1>The art of<br><em>Makrana marble.</em></h1><p class="hero-intro">Where patience, precision and stone become a lasting expression of Indian craftsmanship.</p>
     {action('Explore our craftsmanship','#collections','btn ivory')}</div></div></section>
@@ -214,11 +233,26 @@ def home():
     <section class="art-section tint" id="the-art"><div class="wrap section">
       <div class="section-title centered"><p class="overline">The Art</p><h2>From stone to <em>timeless form.</em></h2><p class="lead art-intro">Marble art is the transformation of natural stone through thoughtful design, skilled carving and careful finishing. The beauty of the finished piece starts long before its final polish.</p></div>
       <div class="art-process">
-        <article class="art-stage"><figure><img src="{editorial}art-design.webp" width="680" height="680" loading="lazy" decoding="async" alt="Illustrative study of a craftsman drawing a decorative temple motif onto raw marble"></figure><h3>Drawing the form</h3><p>A commission begins with the right stone, proportions and a considered drawing. The motif is marked with reference to the intended shape, placement and dimensions, whether it is a shrine, jaali or relief panel.</p></article>
-        <article class="art-stage"><figure><img src="{editorial}art-carving.webp" width="680" height="680" loading="lazy" decoding="async" alt="Illustrative study of hands using a hammer and chisel to carve an unfinished lotus relief in white marble"></figure><h3>Carving the detail</h3><p>Shaping and carving give the design depth. Floral relief, arches, pillars and pierced patterns emerge gradually as the stone is worked. Depending on the pattern, precision machining and hand finishing can complement traditional carving.</p></article>
-        <article class="art-stage"><figure><img src="{editorial}art-finishing.webp" width="680" height="680" loading="lazy" decoding="async" alt="Illustrative study of wet hand polishing a carved marble floral panel"></figure><h3>Refining the finish</h3><p>The final surfaces, edges and carved transitions are refined to bring out the natural character of marble. The appropriate finish is discussed for the chosen piece, its use, care and installation.</p></article>
-      </div><p class="art-media-note">Illustrative process studies (AI-generated images). Hero craft film uses licensed stock footage of stone carving, shaping and polishing by <a href="https://www.pexels.com/video/stone-carving-4457895/" target="_blank" rel="noopener noreferrer">Engin Altundağ</a>, <a href="https://www.pexels.com/video/close-up-on-working-with-grinder-10422190/" target="_blank" rel="noopener noreferrer">Nishant Aneja</a> and <a href="https://www.pexels.com/video/polishing-marble-surface-with-power-tool-35217053/" target="_blank" rel="noopener noreferrer">Sanjib Harijan</a> on Pexels; not footage of the SS Art Temple workshop.</p>
-      <div class="art-cta">{action("Explore our craftsmanship","#collections","underlink")}</div>
+        <article class="art-stage"><figure><img src="{editorial}craft-temple-0.webp" width="832" height="466" loading="lazy" decoding="async" alt="Illustration of an artisan marking the design of a mandir on a rough marble block"></figure><h3>Drawing the form</h3><p>A commission begins with the right stone, proportions and a considered drawing. The motif is marked with reference to the intended shape, placement and dimensions, whether it is a shrine, jaali or relief panel.</p></article>
+        <article class="art-stage"><figure><img src="{editorial}craft-temple-1.webp" width="832" height="466" loading="lazy" decoding="async" alt="Illustrative close-up of an artisan hand-carving a marble mandir pillar"></figure><h3>Carving the detail</h3><p>Shaping and carving give the design depth. Floral relief, arches, pillars and pierced patterns emerge gradually as the stone is worked. Depending on the pattern, precision machining and hand finishing can complement traditional carving.</p></article>
+        <article class="art-stage"><figure><img src="{editorial}craft-fountain-2.webp" width="832" height="466" loading="lazy" decoding="async" alt="Illustrative marble fountain basin being wet-polished by a stone artisan"></figure><h3>Refining the finish</h3><p>The final surfaces, edges and carved transitions are refined to bring out the natural character of marble. The appropriate finish is discussed for the chosen piece, its use, care and installation.</p></article>
+      </div><p class="art-media-note">The process film and workshop studies illustrate stoneworking techniques using AI-generated photographs and cinematic camera movement; they are not recordings of SS Art Temple’s own artisans or finished commissions.</p>
+      <div class="art-cta">{action("Explore our craftsmanship","#collections","underlink")}{motion_control}</div>
+    </div></section>
+    <section class="wrap section" id="material"><div class="editorial-grid">
+      <figure class="editorial-image"><img src="{editorial}craft-temple-0.webp" width="832" height="466" loading="lazy" decoding="async" alt="Illustration of a raw white marble block marked for a carved mandir"></figure>
+      <div class="editorial-copy"><p class="overline">The stone of Makrana</p><h2>Beauty begins <em>with the stone.</em></h2>
+        <p>Makrana marble is a natural calcitic stone found around Makrana, Rajasthan. Celebrated in architectural heritage such as the Taj Mahal, its fine character makes it a compelling material for sculpture, devotional spaces and decorative architectural work.</p>
+        <p>Natural marble varies in shade, pattern and mineral character. For a commission, discuss the exact stone, finish, dimensions and intended setting with the workshop rather than choosing by appearance alone.</p>
+        <a class="underlink" href="https://iugs-geoheritage.org/geoheritage_stones/makrana-marble/" target="_blank" rel="noopener noreferrer">Read about Makrana’s IUGS Heritage Stone designation</a>
+      </div></div></section>
+    <section class="tint" id="design-guide"><div class="wrap section">
+      <div class="section-title centered"><p class="overline">From vision to placement</p><h2>Marble for <em>every setting.</em></h2><p class="lead commission-intro">The right marble design begins with how the space will be used. Consider these practical details before choosing a piece.</p></div>
+      <div class="guide-cards">
+        <article><figure><img src="{editorial}craft-temple-3.webp" width="832" height="466" loading="lazy" decoding="async" alt="Illustrative finished carved marble home mandir with floral lintel"></figure><h3>Sacred spaces</h3><p>For a home mandir, share the available width, height and depth, idol dimensions and preferred arch or pillar style. Exterior temples need a suitable site foundation and access for installation.</p>{action("Explore marble mandirs","marble-mandirs/index.html","underlink")}</article>
+        <article><figure><img src="{editorial}craft-fountain-3.webp" width="832" height="466" loading="lazy" decoding="async" alt="Illustrative two-tier lotus marble fountain in a sunlit courtyard"></figure><h3>Gardens & courtyards</h3><p>For a water feature, consider its footprint, pump access, water supply and drainage. Place Tulsi pots where plants have adequate light and drainage, and discuss the stone finish for outdoor exposure.</p>{action("Explore marble fountains","marble-fountains/index.html","underlink")}</article>
+        <article><figure><img src="{editorial}jaali-study.webp" loading="lazy" decoding="async" alt="Illustrative carved marble jaali study with intricate openwork"></figure><h3>Architecture & interiors</h3><p>Jaali screens and sculpted reliefs bring texture, privacy and light to interiors. Share opening dimensions, desired pattern, backing or frame, and installation requirements before finalising a design.</p>{action("Explore marble jaali","marble-jaali/index.html","underlink")}</article>
+      </div><p class="image-note">Illustrative design and process studies; explore the collections for available catalogue photographs.</p>
     </div></section>
     <section class="wrap section commission-section" id="bespoke"><div class="section-title centered"><p class="overline">Bespoke marble art</p><h2>Made for <em>your space.</em></h2><p class="lead commission-intro">From a sacred corner to a statement wall, explore carved marble designs tailored to the character and proportions of your space.</p></div>
       <div class="commission-grid"><figure class="commission-photo">{commission_photo}</figure>
@@ -226,6 +260,13 @@ def home():
       <dl class="commission-steps"><div><dt>Share your inspiration</dt><dd>A photo or sketch of the design you have in mind.</dd></div><div><dt>Discuss your dimensions</dt><dd>Share available space, carving details and finish.</dd></div><div><dt>Request your quotation</dt><dd>Confirm design, pricing, delivery and installation requirements.</dd></div></dl>
       {action('Discuss a custom design',enquiry('Hello SS Art Temple, I would like to discuss a bespoke marble design.'),'btn')}</div></div>
     </section>
+    <section class="tint" id="marble-care"><div class="wrap section">
+      <div class="editorial-grid"><figure class="editorial-image"><img src="{editorial}craft-fountain-2.webp" width="832" height="466" loading="lazy" decoding="async" alt="Illustrative process image of wet polishing a carved white marble fountain basin"></figure>
+      <div class="editorial-copy"><p class="overline">Care & longevity</p><h2>Preserve the <em>craft.</em></h2><p>Careful finishing gives marble its character, and gentle maintenance helps preserve that finish. Natural marble is sensitive to acids; choose a stone-appropriate cleaning routine rather than harsh household cleaners.</p></div></div>
+      <div class="care-answers">
+        {faq_markup([("How should a marble mandir or handicraft be cleaned?", "Remove loose dust using a soft cloth. For routine cleaning, use water and a suitable pH-neutral stone cleaner, then rinse and dry gently. Avoid lemon juice, vinegar and abrasive scrubbers."), ("How can I maintain a marble fountain?", "Remove loose debris, monitor the water and follow the pump manufacturer’s care instructions. Ask the workshop about cleaners compatible with the specific marble finish; avoid acidic descalers on marble."), ("Does carved marble need sealing?", "Sealing depends on the particular stone, finish and exposure. Ask the workshop or stone specialist whether your piece should be sealed and which product is compatible.")])}
+      </div><p class="care-source">General guidance: <a class="underlink" href="https://www.naturalstoneinstitute.org/consumers/care/" target="_blank" rel="noopener noreferrer">Natural Stone Institute — care and cleaning</a>. Confirm care for your individual piece.</p>
+    </div></section>
     <section class="wrap section reviews-section" id="reviews">
       <div class="review-layout"><div class="review-summary"><p class="overline ornament">Customer reviews</p><h2>Words of <em>trust.</em></h2><div class="review-score"><strong>5.0</strong><div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span><p>13 ratings · Justdial</p></div></div><p class="review-source">Public listing snapshot, December 2026.</p><a class="underlink" href="{reviews_url}" target="_blank" rel="noopener noreferrer">Read reviews on Justdial ↗</a></div>
       <div class="review-quotes"><blockquote><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span><p>“Good work”</p><cite>Kajal Goyal · <a href="{reviews_url}" target="_blank" rel="noopener noreferrer">Justdial</a></cite></blockquote><blockquote><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span><p>A customer praised the team's product knowledge and help choosing stone for their kitchen.</p><cite>Mohd javeb · <a href="{review_detail}" target="_blank" rel="noopener noreferrer">Justdial review, summarised</a></cite></blockquote></div>
@@ -386,8 +427,16 @@ def discovery():
             SubElement(SubElement(entry,"image:image"),"image:loc").text=photo
     write("sitemap.xml",tostring(sitemap,encoding="utf-8",xml_declaration=True).decode())
     write("robots.txt","User-agent: *\nAllow: /\n\nSitemap: "+BASE+"sitemap.xml\n")
+    # The production HTML revalidates each visit; fingerprinted CSS/JS/video URLs change at build time.
+    navigable = ["", "about/", "contact/", "cart/"] + [c["slug"]+"/" for c in CATEGORIES]
+    rules = []
+    for route in navigable:
+        for url in ["/"+route, "/"+route+"index.html"] + (["/"+route.rstrip("/")] if route else []):
+            rules.append(url+"\n  Cache-Control: no-cache")
+    write("_headers", "\n\n".join(rules)+"\n")
+
     notes=['# SS Art Temple','', '> Family marble workshop in Makrana, Rajasthan, India, established in 1962. The workshop makes custom carved marble work and stone inlay.', '',
-           '## Official pages','',f'- [Home]({BASE}): About the family workshop, six craftsmanship collections, marble artistry, bespoke commissions, public customer feedback, frequently asked questions and workshop directions.',f'- [Our workshop]({BASE}about/): History, materials and craft.',
+           '## Official pages','',f'- [Home]({BASE}): About the family workshop, six craftsmanship collections, marble artistry, Makrana stone and design guidance, bespoke commissions, marble care, public customer feedback, frequently asked questions and workshop directions.',f'- [Our workshop]({BASE}about/): History, materials and craft.',
            f'- [Contact]({BASE}contact/): Visit the workshop or enquire about a design.','','## Craftsmanship','']
     notes += [f'- [{c["name"]}]({BASE}{c["slug"]}/): {c["theme"]}.' for c in CATEGORIES]
     notes += ['','## Contact','',ADDRESS+'.',f'Phone and WhatsApp: {PHONE}. Open daily 9 am to 9 pm IST.',
@@ -403,7 +452,7 @@ if __name__ == "__main__":
         for folder in ("editorial", "fonts"):
             shutil.copytree(ROOT/"assets"/folder, output/"assets"/folder, dirs_exist_ok=True)
         shutil.copy2(ROOT/"assets/emblem.svg", output/"assets/emblem.svg")
-        for filename in ("styles.css","app.js","cart.js","chat.js","hero1.mp4"):
+        for filename in ("styles.css","app.js","cart.js","chat.js","hero1.mp4","hero-mobile.mp4"):
             if (ROOT/filename).is_file():
                 shutil.copy2(ROOT/filename,output/filename)
     prepare_products()

@@ -47,13 +47,9 @@ To add verified names, alt text or descriptions, edit the optional `product-deta
 
 ## Hero and imagery
 
-The ten-second silent `hero1.mp4` is a locally hosted, compressed H.264 edit of licensed Pexels process footage:
+The silent `hero1.mp4` (desktop) and `hero-mobile.mp4` (portrait mobile) are 60-second H.264 motion-photo films combining eight AI-generated illustrative photographs: marking, hand carving, refining a mandir and shaping, carving and wet polishing a fountain. They are cinematic still-image edits, not live video recordings or actual SS Art Temple artisan photographs. This provenance is disclosed in The Art section. The original workshop can replace these with genuine footage; upload both landscape and portrait variants to preserve the responsive framing. The first frame loads as a responsive WebP poster; autoplay is skipped for reduced motion and data-saving preferences. An accessible control in The Art (outside the hero) can stop and resume motion. The build fingerprints the final CSS, JS, poster and video asset filenames and revalidates the main HTML so caches do not serve an outdated mobile layout.
 
-- [Stone Carving](https://www.pexels.com/video/stone-carving-4457895/) — Engin Altundağ.
-- [Close up on Working with Grinder](https://www.pexels.com/video/close-up-on-working-with-grinder-10422190/) — Nishant Aneja.
-- [Polishing Marble Surface with Power Tool](https://www.pexels.com/video/polishing-marble-surface-with-power-tool-35217053/) — Sanjib Harijan.
-
-[Pexels licence](https://www.pexels.com/license/). The film illustrates general stoneworking, and does not depict the SS Art Temple workshop. The Art images (`assets/editorial/art-*.webp`) are AI-generated illustrative studies, not workshop photography. Media provenance is disclosed in The Art section, not over the hero. Replace the film and process imagery with approved original workshop footage whenever available and update the disclosure. The hero uses responsive still images on reduced-motion or data-saving settings; visitors can control background motion by clicking the film area or using the keyboard-focus motion control.
+The new material, design/placement and care guides link to the relevant collections, IUGS Heritage Stone reference and Natural Stone Institute care guidance. Imagery used in those educational guides is illustrative and clearly identified. No new product listings, specifications, prices or testimonials are invented.
 
 The About section reuses a catalogue image. Customer feedback is sourced from the public [Justdial listing](https://m.justdial.com/Makrana/S-S-ART-TEMPLE-Near-By-Ganesh-Colony-Ganesh-Colony/9999P1582-1582-250723142556-M7T9_BZDET) and [customer review listing](https://www.justdial.com/jdmart/Makrana/Designer/jdm-2182562-ent-5-9711662). The rating count is a December 2026 snapshot, not a live feed; keep verified information up to date. No fabricated reviews or review-rating structured markup.
 
@@ -70,7 +66,7 @@ Serve the contents of `_site/` from any static host. Use a fresh output director
 
 ## Content and enquiries
 
-`tools/catalogue.py` holds the six editorial collection stories and FAQs. `tools/build.py` generates the homepage, six content-rich collection pages, 80 photo detail routes, cart, workshop, contact, 404, sitemap, robots and llms.txt. The collection pages are indexable; generic, unlabelled detail routes and the cart are noindex. Pages render useful search-readable content without JavaScript. The small scripts enhance mobile navigation, hero playback, the enquiry cart and the enquiry assistant. The chatbot welcomes visitors after five seconds, once per browser session (not on the cart page), asks for a collection and enquiry type, then creates a WhatsApp draft. It uses no AI service, personal-data storage or external widget. The floating WhatsApp link works without JavaScript.
+`tools/catalogue.py` holds the six editorial collection stories and FAQs. `tools/build.py` generates the homepage, six content-rich collection pages, 80 photo detail routes, cart, workshop, contact, 404, sitemap, robots and llms.txt. The collection pages are indexable; generic, unlabelled detail routes and the cart are noindex. Pages render useful search-readable content without JavaScript. The small scripts enhance mobile navigation, hero playback, the enquiry cart and the enquiry assistant. The chatbot welcomes visitors 3.5 seconds after every page load, refresh or back/forward restoration, even for returning visitors; manual close cancels it on the current page, asks for a collection and enquiry type, then creates a WhatsApp draft. It uses no AI service, personal-data storage or external widget. The floating WhatsApp link works without JavaScript.
 
 ## Cart and WhatsApp checkout
 
