@@ -208,11 +208,12 @@ def collection_card(c):
     return f'''<a class="collection-card" href="{local(c['slug']+'/')}"><div class="collection-photo">{pic(c,'')}</div><div class="card-label"><h3>{e(c['name'])}</h3><span>{e(c['theme'])}</span></div></a>'''
 
 def home():
-    film = (ROOT/"hero1.mp4").is_file()
-    mobile_film = versioned("hero-mobile.mp4") if (ROOT/"hero-mobile.mp4").is_file() else versioned("hero1.mp4")
-    desktop_webm = versioned("hero1.webm") if (ROOT/"hero1.webm").is_file() else ""
-    mobile_webm = versioned("hero-mobile.webm") if (ROOT/"hero-mobile.webm").is_file() else desktop_webm
-    video = (f'<video id="craft-film" muted loop playsinline preload="none" aria-hidden="true" data-src="{versioned("hero1.mp4")}" data-mobile-src="{mobile_film}" data-webm="{desktop_webm}" data-mobile-webm="{mobile_webm}"></video>' if film else "")
+    film = (ROOT/"Video.mp4").is_file()
+    desktop_film = versioned("Video.mp4") if film else ""
+    mobile_film = versioned("Video-mobile.mp4") if (ROOT/"Video-mobile.mp4").is_file() else desktop_film
+    desktop_webm = versioned("Video.webm") if (ROOT/"Video.webm").is_file() else ""
+    mobile_webm = versioned("Video-mobile.webm") if (ROOT/"Video-mobile.webm").is_file() else desktop_webm
+    video = (f'<video id="craft-film" autoplay muted loop playsinline preload="none" aria-hidden="true" data-src="{desktop_film}" data-mobile-src="{mobile_film}" data-webm="{desktop_webm}" data-mobile-webm="{mobile_webm}"></video>' if film else "")
     motion_control = '<button id="film-access" class="film-access" aria-controls="craft-film" aria-pressed="true" type="button" hidden>Control background motion</button>' if film else '' 
     story = action("Discover our story","about/index.html","underlink")
     home_faq = GENERAL_FAQS[1:]
@@ -457,7 +458,7 @@ if __name__ == "__main__":
         for folder in ("editorial", "fonts"):
             shutil.copytree(ROOT/"assets"/folder, output/"assets"/folder, dirs_exist_ok=True)
         shutil.copy2(ROOT/"assets/emblem.svg", output/"assets/emblem.svg")
-        for filename in ("styles.css","app.js","cart.js","chat.js","hero1.mp4","hero-mobile.mp4","hero1.webm","hero-mobile.webm"):
+        for filename in ("styles.css","app.js","cart.js","chat.js","Video.mp4","Video-mobile.mp4","Video.webm","Video-mobile.webm"):
             if (ROOT/filename).is_file():
                 shutil.copy2(ROOT/filename,output/filename)
     prepare_products()
