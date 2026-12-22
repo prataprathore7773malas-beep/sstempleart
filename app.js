@@ -45,16 +45,36 @@
       movie.classList.toggle('playing', movie.readyState >= 2);
       if(control) {control.textContent = movie.paused ? 'Resume background motion' : 'Stop background motion';control.setAttribute('aria-pressed', String(!movie.paused));}
     };
-    const play = () => {
-      if (!movie.hasAttribute('src')) movie.src = matchMedia('(max-width: 760px)').matches && movie.dataset.mobileSrc ? movie.dataset.mobileSrc : movie.dataset.src;
+    let attempted = new Set();
+    const getSources = () => {
+      const phone = matchMedia('(max-width: 760px)').matches;
+      const mp4 = phone && movie.dataset.mobileSrc ? movie.dataset.mobileSrc : movie.dataset.src;
+      const webm = phone && movie.dataset.mobileWebm ? movie.dataset.mobileWebm : movie.dataset.webm;
+      // Chrome/Firefox distributions without proprietary codecs can still play VP9.
+      const h264 = movie.canPlayType('video/mp4; codecs="avc1.64001f"');
+      const vp9 = movie.canPlayType('video/webm; codecs="vp9"');
+      return (h264 || !vp9 ? [mp4,webm] : [webm,mp4]).filter(Boolean);
+    };
+    const tryNextSource = () => {
+      const source = getSources().find(s => !attempted.has(s));
+      if(!source) return false;
+      attempted.add(source);
+      movie.src = source;
+      movie.load();
       movie.play().catch(update);
+      return true;
+    };
+    const play = () => {
+      if (!movie.getAttribute('src')) tryNextSource();
+      else movie.play().catch(update);
     };
     if(control){control.hidden = false;control.addEventListener('click', () => movie.paused ? play() : movie.pause());}
     movie.addEventListener('playing', update);
     movie.addEventListener('pause', update);
     movie.addEventListener('error', () => {
-      if(control) control.hidden = true;
       movie.classList.remove('playing');
+      if (!motion.matches && !navigator.connection?.saveData && tryNextSource()) return;
+      if(control) control.hidden = true;
     });
     motion.addEventListener('change', () => { if (motion.matches) movie.pause(); });
     if (!motion.matches && !navigator.connection?.saveData) {

@@ -522,3 +522,5 @@ footer .foot-base{overflow-wrap:anywhere}
 @media(max-height:450px) and (orientation:landscape){.chat-panel{max-height:calc(100dvh - 76px)}}
 
 .art-stage figure{aspect-ratio:16/9;padding:0}.art-stage img{object-fit:cover}
+
+@media(max-width:760px){.whatsapp-float{min-width:50px;width:50px;height:50px;flex-basis:50px}}

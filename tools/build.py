@@ -22,6 +22,9 @@ def site_url():
         host = urlsplit(deployment).hostname or ""
         if host.endswith(".pages.dev"):
             project_host = ".".join(host.split(".")[-3:])
+            # Production uses the verified custom domain; all deployment aliases share one canonical URL.
+            if project_host == "sstempleart.pages.dev":
+                return "https://ssarttemple.com/"
             return f"https://{project_host}/"
         return deployment.rstrip("/") + "/"
     return "https://prataprathore7773malas-beep.github.io/sstempleart/"
@@ -207,7 +210,9 @@ def collection_card(c):
 def home():
     film = (ROOT/"hero1.mp4").is_file()
     mobile_film = versioned("hero-mobile.mp4") if (ROOT/"hero-mobile.mp4").is_file() else versioned("hero1.mp4")
-    video = (f'<video id="craft-film" muted loop playsinline preload="none" aria-hidden="true" data-src="{versioned("hero1.mp4")}" data-mobile-src="{mobile_film}"></video>' if film else "")
+    desktop_webm = versioned("hero1.webm") if (ROOT/"hero1.webm").is_file() else ""
+    mobile_webm = versioned("hero-mobile.webm") if (ROOT/"hero-mobile.webm").is_file() else desktop_webm
+    video = (f'<video id="craft-film" muted loop playsinline preload="none" aria-hidden="true" data-src="{versioned("hero1.mp4")}" data-mobile-src="{mobile_film}" data-webm="{desktop_webm}" data-mobile-webm="{mobile_webm}"></video>' if film else "")
     motion_control = '<button id="film-access" class="film-access" aria-controls="craft-film" aria-pressed="true" type="button" hidden>Control background motion</button>' if film else '' 
     story = action("Discover our story","about/index.html","underlink")
     home_faq = GENERAL_FAQS[1:]
@@ -452,7 +457,7 @@ if __name__ == "__main__":
         for folder in ("editorial", "fonts"):
             shutil.copytree(ROOT/"assets"/folder, output/"assets"/folder, dirs_exist_ok=True)
         shutil.copy2(ROOT/"assets/emblem.svg", output/"assets/emblem.svg")
-        for filename in ("styles.css","app.js","cart.js","chat.js","hero1.mp4","hero-mobile.mp4"):
+        for filename in ("styles.css","app.js","cart.js","chat.js","hero1.mp4","hero-mobile.mp4","hero1.webm","hero-mobile.webm"):
             if (ROOT/filename).is_file():
                 shutil.copy2(ROOT/filename,output/filename)
     prepare_products()
